@@ -41,6 +41,7 @@ def resource_path(chemin_relatif: str) -> Path:
 # Chemins des ressources utilisées par l'application
 CHEMIN_REGLES = resource_path("app/knowledge/regles.json")
 CHEMIN_MODELE = resource_path("app/models/malaria_cnn.onnx")
+CHEMIN_META_MODELE = resource_path("app/models/malaria_cnn.json")  # prétraitement et classes
 CHEMIN_WEB = resource_path("app/web")
 
 # Paramètres du CNN (doivent être identiques à ceux de l'entraînement)
