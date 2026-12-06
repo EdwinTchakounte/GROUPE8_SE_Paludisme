@@ -1,6 +1,8 @@
 """Évaluation du modèle ONNX sur le jeu de test (celui défini par train.py).
 
-On évalue le fichier .onnx (et non le modèle PyTorch) : c'est exactement le modèle livré.
+On évalue le fichier .onnx avec onnxruntime : c'est exactement le modèle livré.
+Si onnxruntime est absent (Kaggle sans Internet), on évalue le modèle PyTorch équivalent
+(malaria_cnn.pth) ; la conformité ONNX est alors vérifiée en local par les tests de l'application.
 
 Produit dans le dossier de sortie :
 - metrics.json               : accuracy, précision, rappel, F1, spécificité, matrice de confusion
@@ -20,15 +22,28 @@ import matplotlib
 matplotlib.use("Agg")  # pas d'affichage : on écrit des fichiers PNG
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
-import onnxruntime as ort  # noqa: E402
 from PIL import Image  # noqa: E402
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score  # noqa: E402
 
 
-def charger_session(sortie: Path) -> tuple[ort.InferenceSession, dict]:
+def charger_modele(sortie: Path) -> tuple[object, dict, str]:
+    """Renvoie une fonction de prédiction (lot -> probabilités), les métadonnées et le moteur utilisé."""
     meta = json.loads((sortie / "malaria_cnn.json").read_text(encoding="utf-8"))
-    session = ort.InferenceSession(str(sortie / "malaria_cnn.onnx"), providers=["CPUExecutionProvider"])
-    return session, meta
+    try:
+        import onnxruntime as ort
+        session = ort.InferenceSession(str(sortie / "malaria_cnn.onnx"), providers=["CPUExecutionProvider"])
+        return (lambda lot: session.run(None, {meta["entree"]: lot})[0]), meta, "onnxruntime"
+    except ImportError:
+        import torch
+        from train import CNNPaludisme, ModeleAvecSoftmax
+        modele = CNNPaludisme(meta["taille_image"])
+        modele.load_state_dict(torch.load(sortie / "malaria_cnn.pth", map_location="cpu"))
+        modele = ModeleAvecSoftmax(modele).eval()
+
+        def predire_torch(lot: np.ndarray) -> np.ndarray:
+            with torch.no_grad():
+                return modele(torch.from_numpy(lot)).numpy()
+        return predire_torch, meta, "pytorch"
 
 
 def pretraiter(chemin: Path, meta: dict) -> np.ndarray:
@@ -40,12 +55,12 @@ def pretraiter(chemin: Path, meta: dict) -> np.ndarray:
     return ((tableau - meta["moyenne"]) / meta["ecart_type"]).transpose(2, 0, 1)
 
 
-def predire(session, meta, dossier: Path, chemins: list[str], taille_lot: int = 256) -> np.ndarray:
+def predire(modele, meta, dossier: Path, chemins: list[str], taille_lot: int = 256) -> np.ndarray:
     """Probabilité « parasitée » pour chaque image."""
     probabilites = []
     for i in range(0, len(chemins), taille_lot):
         lot = np.stack([pretraiter(dossier / c, meta) for c in chemins[i:i + taille_lot]])
-        probabilites.append(session.run(None, {meta["entree"]: lot})[0][:, 1])
+        probabilites.append(modele(lot)[:, 1])
     return np.concatenate(probabilites)
 
 
@@ -88,11 +103,12 @@ def tracer_courbes(historique: list[dict], chemin: Path) -> None:
 def evaluer(sortie: Path, dossier_donnees: str | None) -> dict:
     decoupage = json.loads((sortie / "decoupage.json").read_text(encoding="utf-8"))
     dossier = Path(dossier_donnees or decoupage["dossier"])
-    session, meta = charger_session(sortie)
+    modele, meta, moteur = charger_modele(sortie)
+    print(f"Évaluation avec {moteur}")
 
     chemins = [c for c, _ in decoupage["test"]]
     verites = np.array([e for _, e in decoupage["test"]])
-    probabilites = predire(session, meta, dossier, chemins)
+    probabilites = predire(modele, meta, dossier, chemins)
     predictions = (probabilites >= 0.5).astype(int)
 
     matrice = confusion_matrix(verites, predictions, labels=[0, 1])
@@ -108,6 +124,7 @@ def evaluer(sortie: Path, dossier_donnees: str | None) -> dict:
                               "faux_negatifs": int(fn), "vrais_positifs": int(vp)},
         "classe_positive": "parasitee",
         "seuil": 0.5,
+        "evalue_avec": moteur,
     }
     historique_chemin = sortie / "historique.json"
     if historique_chemin.exists():

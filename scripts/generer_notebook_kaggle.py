@@ -39,7 +39,7 @@ def generer() -> dict:
         cellule_code("!python evaluate.py --sortie /kaggle/working/sorties"),
         cellule_code("!python preparer_demo.py --sortie /kaggle/working/sorties"),
         cellule_code("!cd /kaggle/working && rm -f diagpalu_sorties.zip && "
-                     "zip -qr diagpalu_sorties.zip sorties -x 'sorties/malaria_cnn.pth' && ls -lh diagpalu_sorties.zip"),
+                     "zip -qr diagpalu_sorties.zip sorties && ls -lh diagpalu_sorties.zip"),
     ]
     return {
         "cells": cellules,

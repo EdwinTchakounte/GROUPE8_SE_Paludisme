@@ -232,7 +232,10 @@ def entrainer(args) -> None:
 
     (sortie / "historique.json").write_text(json.dumps(historique, indent=2), encoding="utf-8")
     modele.load_state_dict(torch.load(sortie / "malaria_cnn.pth", map_location=appareil))
-    exporter_onnx(modele.cpu(), args.img, sortie, x_val[:64])
+    try:
+        exporter_onnx(modele.cpu(), args.img, sortie, x_val[:64])
+    except Exception as erreur:  # l'export pourra être refait à partir de malaria_cnn.pth
+        print(f"ATTENTION : export ONNX impossible ici ({erreur}). Le fichier malaria_cnn.pth est conservé.")
 
 
 # ---------------------------------------------------------------------------
@@ -243,6 +246,12 @@ def exporter_onnx(modele: nn.Module, taille: int, sortie: Path, exemples: torch.
     """Exporte le modèle (avec softmax) en ONNX et vérifie que les sorties sont identiques."""
     modele_export = ModeleAvecSoftmax(modele).eval()
     chemin = sortie / "malaria_cnn.onnx"
+    # Métadonnées lues par l'application pour reproduire exactement le prétraitement
+    (sortie / "malaria_cnn.json").write_text(json.dumps({
+        "classes": CLASSES, "taille_image": taille, "moyenne": MOYENNE, "ecart_type": ECART_TYPE,
+        "entree": "image", "sortie": "probabilites", "graine": GRAINE,
+    }, indent=2, ensure_ascii=False), encoding="utf-8")
+
     options = dict(
         input_names=["image"], output_names=["probabilites"],
         dynamic_axes={"image": {0: "lot"}, "probabilites": {0: "lot"}}, opset_version=17,
@@ -251,12 +260,6 @@ def exporter_onnx(modele: nn.Module, taille: int, sortie: Path, exemples: torch.
         torch.onnx.export(modele_export, torch.zeros(1, 3, taille, taille), str(chemin), dynamo=False, **options)
     except TypeError:  # versions plus anciennes : pas de paramètre « dynamo »
         torch.onnx.export(modele_export, torch.zeros(1, 3, taille, taille), str(chemin), **options)
-    # Métadonnées lues par l'application pour reproduire exactement le prétraitement
-    (sortie / "malaria_cnn.json").write_text(json.dumps({
-        "classes": CLASSES, "taille_image": taille, "moyenne": MOYENNE, "ecart_type": ECART_TYPE,
-        "entree": "image", "sortie": "probabilites", "graine": GRAINE,
-    }, indent=2, ensure_ascii=False), encoding="utf-8")
-
     with torch.no_grad():
         attendu = modele_export(exemples).numpy()
     try:
