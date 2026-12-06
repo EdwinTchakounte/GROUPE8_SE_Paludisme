@@ -33,8 +33,20 @@ def corriger_sorties_standard() -> None:
 
 
 def port_disponible(port: int) -> bool:
-    """Vrai si le port est libre sur 127.0.0.1."""
+    """Vrai si aucun programme n'écoute sur ce port et qu'Uvicorn pourra s'y attacher.
+
+    Sous Linux et macOS, un port tout juste libéré reste quelques dizaines de secondes
+    en état TIME_WAIT : Uvicorn s'y attache quand même (option SO_REUSEADDR), on fait
+    donc le même test. Sous Windows, cette option a un autre sens (partage du port) :
+    on teste sans elle.
+    """
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sonde:
+        sonde.settimeout(0.5)
+        if sonde.connect_ex((config.HOTE, port)) == 0:
+            return False  # un programme écoute déjà (par exemple DiagPalu déjà lancé)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        if os.name != "nt":
+            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         try:
             sock.bind((config.HOTE, port))
             return True
@@ -55,12 +67,18 @@ def trouver_port_libre() -> int:
 
 
 def surveiller_inactivite(serveur: uvicorn.Server) -> None:
-    """Arrête le serveur si la page ne donne plus signe de vie (onglet fermé sans « Quitter »)."""
+    """Arrête le serveur si la page ne donne plus signe de vie (onglet fermé sans « Quitter »),
+    ou si aucune page ne s'est jamais connectée (navigateur jamais ouvert)."""
+    debut = time.monotonic()
     while not serveur.should_exit:
         time.sleep(5)
         dernier = application.state.dernier_signe_de_vie
-        if dernier is not None and time.monotonic() - dernier > config.DELAI_INACTIVITE_S:
+        maintenant = time.monotonic()
+        if dernier is not None and maintenant - dernier > config.DELAI_INACTIVITE_S:
             print("Page fermée depuis plus de 3 minutes : arrêt de DiagPalu")
+            serveur.should_exit = True
+        elif dernier is None and maintenant - debut > config.DELAI_SANS_PAGE_S:
+            print("Aucune page ouverte depuis le lancement : arrêt de DiagPalu")
             serveur.should_exit = True
 
 

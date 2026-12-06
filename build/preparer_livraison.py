@@ -20,7 +20,7 @@ RACINE = Path(__file__).resolve().parent.parent
 DESTINATION = RACINE / "livraison" / "GROUPE8_SE_Paludisme"
 LISEZ_MOI = RACINE / "build" / "LISEZ-MOI.txt"
 # Dossiers et fichiers du dépôt recopiés dans Code_source/
-CODE_SOURCE = ("app/", "training/", "tests/", "build/", "scripts/", "docs/", ".github/",
+CODE_SOURCE = ("app/", "training/", "tests/", "build/", "scripts/", "docs/", ".github/", "data/demo/",
                "requirements.txt", "requirements-dev.txt", "requirements-train.txt", "README.md", ".gitignore",
                "pytest.ini")
 

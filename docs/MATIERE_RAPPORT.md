@@ -131,7 +131,7 @@ Organisation du code (environ 2 400 lignes Python, HTML, CSS, JavaScript) :
 | `app/serveur.py`, `app/main.py` | API et lanceur |
 | `app/web/` | interface |
 | `training/` | entraînement, évaluation, notebook Kaggle |
-| `tests/` | 94 tests automatiques |
+| `tests/` | 98 tests automatiques |
 | `build/` | packaging et préparation de la clé |
 
 ### 2.3 Choix techniques
@@ -334,7 +334,7 @@ avertissement permanent. Le formulaire est généré depuis les questions de `re
 Les signes de gravité sont dans une section rouge et valent « non » par défaut.
 
 ### 6.2 Les tests automatiques
-94 tests (pytest), exécutés à chaque modification sur GitHub Actions :
+98 tests (pytest), exécutés à chaque modification sur GitHub Actions :
 
 | Fichier | Ce qui est vérifié |
 |---|---|
@@ -345,6 +345,7 @@ Les signes de gravité sont dans une section rouge et valent « non » par défa
 | `test_vision.py` | prétraitement, prédictions du modèle ONNX sur les images de démonstration |
 | `test_api.py` | routes de l'API, refus des données invalides, scénarios A à D de bout en bout |
 | `test_squelette.py` | structure du projet et chemins des ressources |
+| `test_lanceur.py` | choix du port, réutilisation immédiate après un arrêt, arrêt automatique |
 
 ### 6.3 Les scénarios de démonstration
 
@@ -369,7 +370,7 @@ correctement. Sur 200 images tirées au hasard du jeu de test, 189 sont correcte
 - GitHub Actions : tests, construction Windows et Linux, puis **test de démarrage** de l'exécutable
   (l'API répond, les 31 règles et le modèle sont chargés, une image est classée, l'arrêt est propre).
 - Le lanceur utilise l'adresse http://127.0.0.1:8765 (ou un autre port libre), s'arrête par le bouton
-  Quitter ou seul après 3 minutes sans page ouverte, et écrit un journal dans `%TEMP%\diagpalu.log`.
+  Quitter, seul 3 minutes après la fermeture de la page ou 10 minutes après le lancement si aucune page ne s'ouvre, et écrit un journal dans `%TEMP%\diagpalu.log`.
 - Test sur un autre PC Windows sans Python : **à faire avant le 9 décembre, noter la version de Windows.**
 
 ---

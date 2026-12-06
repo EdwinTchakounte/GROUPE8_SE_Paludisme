@@ -23,6 +23,9 @@ PORT_PREFERE = 8765
 # Sans signe de vie de la page pendant ce délai (onglet fermé), le serveur s'arrête seul.
 # 3 minutes : les navigateurs ralentissent les onglets en arrière-plan à un signe par minute.
 DELAI_INACTIVITE_S = 180
+# Si aucune page ne s'est connectée au bout de ce délai après le lancement, le serveur s'arrête.
+# 10 minutes : le temps de lire le LISEZ-MOI et de saisir l'adresse à la main.
+DELAI_SANS_PAGE_S = 600
 
 
 def dossier_racine() -> Path:
