@@ -8,31 +8,190 @@
 </head>
 <body>
   <header>
-    <h1>DiagPalu</h1>
-    <p class="sous-titre">Système expert d'aide au diagnostic du paludisme</p>
+    <div class="titre">
+      <h1>DiagPalu</h1>
+      <p class="sous-titre">Système expert d'aide au diagnostic du paludisme</p>
+    </div>
+    <ol class="etapes" id="etapes" hidden>
+      <li data-ecran="clinique">1. Examen clinique</li>
+      <li data-ecran="frottis">2. Images de cellules</li>
+      <li data-ecran="resultat">3. Résultat</li>
+    </ol>
   </header>
 
-  <div class="avertissement" id="avertissement">
+  <div class="avertissement" role="note">
     Outil pédagogique d'aide à la décision. Ne remplace pas l'avis d'un professionnel de santé
-    ni un examen de laboratoire.
+    ni un examen de laboratoire. Aucune posologie n'est fournie.
   </div>
 
   <main>
-    <section id="ecran-accueil" class="carte">
-      <h2>Accueil</h2>
-      <p>Le système combine les signes cliniques du patient et l'analyse d'images de cellules sanguines
-        pour proposer une orientation, avec un facteur de certitude et une explication.</p>
+    <!-- ================= ACCUEIL ================= -->
+    <section id="ecran-accueil" class="ecran carte">
+      <h2>Bienvenue</h2>
+      <p>DiagPalu combine trois éléments :</p>
+      <ol>
+        <li>un <strong>système expert à base de règles</strong> qui raisonne sur les signes cliniques ;</li>
+        <li>un <strong>réseau de neurones convolutif (CNN)</strong> qui classe des images de cellules sanguines ;</li>
+        <li>une <strong>fusion par règles</strong> qui propose une orientation avec un facteur de certitude et une explication.</li>
+      </ol>
       <div class="boutons">
-        <button id="btn-nouveau" disabled>Nouveau patient</button>
-        <button id="btn-arriere" class="secondaire" disabled>Mode chaînage arrière</button>
+        <button id="btn-nouveau" class="principal">Nouveau patient</button>
+        <button id="btn-arriere" class="secondaire">Mode chaînage arrière</button>
       </div>
       <p class="etat" id="etat-serveur">Connexion au moteur...</p>
+    </section>
+
+    <!-- ================= CLINIQUE ================= -->
+    <section id="ecran-clinique" class="ecran" hidden>
+      <form id="formulaire" novalidate>
+        <fieldset class="carte">
+          <legend>Profil du patient</legend>
+          <div class="grille">
+            <label class="champ">Âge (années)
+              <input type="number" id="age" min="0" max="120" step="1" required>
+            </label>
+            <label class="champ">Sexe
+              <select id="sexe"><option value="M">Masculin</option><option value="F">Féminin</option></select>
+            </label>
+          </div>
+          <div class="interrupteurs" id="zone-profil"></div>
+        </fieldset>
+
+        <fieldset class="carte">
+          <legend>Fièvre</legend>
+          <div class="interrupteurs" id="zone-fievre"></div>
+          <label class="champ" id="champ-temperature">Température mesurée (°C)
+            <input type="number" id="temperature" min="30" max="45" step="0.1">
+          </label>
+        </fieldset>
+
+        <fieldset class="carte">
+          <legend>Symptômes</legend>
+          <div class="interrupteurs colonnes" id="zone-symptomes"></div>
+        </fieldset>
+
+        <fieldset class="carte gravite">
+          <legend>Signes de gravité</legend>
+          <p class="aide">Un seul signe de gravité suffit à orienter vers une prise en charge urgente.</p>
+          <div class="interrupteurs colonnes" id="zone-gravite"></div>
+        </fieldset>
+
+        <p class="erreur" id="erreur-clinique" role="alert"></p>
+        <div class="boutons">
+          <button type="button" class="secondaire" data-aller="accueil">Retour</button>
+          <button type="submit" class="principal">Suivant : images de cellules</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= FROTTIS ================= -->
+    <section id="ecran-frottis" class="ecran" hidden>
+      <div class="carte">
+        <h2>Images de cellules sanguines</h2>
+        <p>Chargez des images de <strong>cellules isolées</strong> (format du dataset NIH). Le CNN classe chaque cellule.
+          Cette étape est facultative : sans image, le système conclut sur la clinique seule, avec une certitude plus faible.</p>
+        <div class="boutons">
+          <label class="bouton secondaire">Choisir des images
+            <input type="file" id="fichiers" accept="image/png,image/jpeg" multiple hidden>
+          </label>
+          <label class="bouton secondaire">Choisir un dossier
+            <input type="file" id="dossier" webkitdirectory multiple hidden>
+          </label>
+        </div>
+        <p class="etat" id="etat-analyse"></p>
+        <div class="synthese" id="synthese-frottis" hidden></div>
+        <div class="miniatures" id="miniatures"></div>
+      </div>
+      <div class="boutons">
+        <button class="secondaire" data-aller="clinique">Retour</button>
+        <button class="secondaire" id="btn-passer">Passer (sans images)</button>
+        <button class="principal" id="btn-resultat" disabled>Voir le résultat</button>
+      </div>
+    </section>
+
+    <!-- ================= RÉSULTAT ================= -->
+    <section id="ecran-resultat" class="ecran" hidden>
+      <div class="carte orientation" id="carte-orientation">
+        <p class="code" id="orientation-code"></p>
+        <p class="libelle" id="orientation-libelle"></p>
+        <div class="certitude">
+          <span>Certitude</span>
+          <div class="barre"><div id="barre-certitude"></div></div>
+          <strong id="orientation-certitude"></strong>
+        </div>
+      </div>
+      <div class="carte">
+        <p id="resume-images"></p>
+        <p>Règles déclenchées : <span id="regles-declenchees"></span></p>
+        <details open>
+          <summary>Pourquoi cette conclusion ?</summary>
+          <pre id="pourquoi"></pre>
+        </details>
+        <details>
+          <summary>Trace complète du raisonnement (chaînage avant)</summary>
+          <pre id="trace"></pre>
+        </details>
+        <details>
+          <summary>Comment chaque fait a-t-il été établi ?</summary>
+          <table class="faits">
+            <thead><tr><th>Fait</th><th>Valeur</th><th>Certitude</th><th>Établi par</th></tr></thead>
+            <tbody id="table-faits"></tbody>
+          </table>
+        </details>
+      </div>
+      <div class="boutons">
+        <button class="secondaire" data-aller="frottis">Retour</button>
+        <button class="secondaire" id="btn-exporter">Exporter le rapport patient (.txt)</button>
+        <button class="principal" id="btn-nouveau-2">Nouveau patient</button>
+      </div>
+    </section>
+
+    <!-- ================= CHAÎNAGE ARRIÈRE ================= -->
+    <section id="ecran-arriere" class="ecran" hidden>
+      <div class="carte">
+        <h2>Mode chaînage arrière</h2>
+        <p>Choisissez une hypothèse. Le moteur remonte les règles qui peuvent la prouver et ne vous pose
+          que les questions nécessaires.</p>
+        <div class="grille">
+          <label class="champ">Hypothèse à vérifier
+            <select id="but"></select>
+          </label>
+        </div>
+        <div class="boutons">
+          <button class="principal" id="btn-demarrer">Démarrer</button>
+          <button class="secondaire" data-aller="accueil">Retour à l'accueil</button>
+        </div>
+      </div>
+
+      <div class="carte" id="zone-question" hidden>
+        <p class="etat" id="compteur-questions"></p>
+        <h3 id="texte-question"></h3>
+        <div class="boutons" id="reponse-booleen">
+          <button class="principal" data-reponse="true">Oui</button>
+          <button class="secondaire" data-reponse="false">Non</button>
+        </div>
+        <form class="boutons" id="reponse-valeur" hidden>
+          <input id="valeur-question" required>
+          <button type="submit" class="principal">Valider</button>
+        </form>
+      </div>
+
+      <div class="carte" id="zone-conclusion" hidden>
+        <h3 id="texte-conclusion"></h3>
+        <details open><summary>Pourquoi ?</summary><pre id="pourquoi-arriere"></pre></details>
+        <details><summary>Trace des règles déclenchées</summary><pre id="trace-arriere"></pre></details>
+      </div>
+
+      <div class="carte" id="zone-historique" hidden>
+        <h3>Réponses données</h3>
+        <ol id="historique"></ol>
+      </div>
     </section>
   </main>
 
   <footer>
-    <span>Groupe 8 : ENSPD, Université de Douala, GLO 5</span>
-    <button id="btn-quitter" class="danger">Quitter</button>
+    <span>Groupe 8 : ENSPD, Université de Douala, GLO 5 Alternance</span>
+    <button id="btn-quitter" class="danger">Quitter DiagPalu</button>
   </footer>
 
   <script src="js/app.js"></script>

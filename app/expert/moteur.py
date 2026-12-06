@@ -108,8 +108,11 @@ class MoteurInference:
     def _declencher(self, regle: Regle, cf_premisses: float, faits: BaseDeFaits, trace: list[EtapeTrace]) -> None:
         """Déclenche une règle : ajoute sa conclusion à la base de faits et l'enregistre dans la trace."""
         cf_apporte = cf_conclusion(regle.cf, cf_premisses)
+        # Faits réellement utilisés : toutes les prémisses du ET, et seulement celles du OU qui sont vraies
+        # (inutile d'expliquer « coma = non » quand c'est « convulsions = oui » qui a déclenché la règle).
+        noms = [p.fait for p in regle.si] + [p.fait for p in regle.si_un_parmi if p.evaluer(faits) is not None]
         faits_utilises = []
-        for nom in dict.fromkeys(regle.faits_utilises()):  # sans doublon, ordre conservé
+        for nom in dict.fromkeys(noms):  # sans doublon, ordre conservé
             fait = faits.obtenir(nom)
             if fait is not None:
                 faits_utilises.append((nom, fait.valeur, fait.cf))
