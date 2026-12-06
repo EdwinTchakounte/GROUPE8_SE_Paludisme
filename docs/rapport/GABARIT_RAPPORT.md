@@ -43,6 +43,5 @@ Modèle analysé : Word 2016, A4, 33 pages. On reprend la même présentation po
 
 ## Remarques
 - Le modèle orthographie « REPUBLIC OF CAMEROUN » et « OF ENGEERING » : corrigé ci-dessus.
-- Ne pas utiliser de tiret cadratin dans nos textes (convention du projet), sauf dans les intitulés d'annexes
-  si l'on veut coller exactement au modèle : à décider par le groupe.
+- Aucun tiret cadratin dans nos textes, y compris les intitulés d'annexes (écrire « Annexe A : ... »).
 - Nom de l'enseignant de l'EC à demander au groupe.
