@@ -1,0 +1,15 @@
+flowchart TB
+    U([Utilisateur]) --> N["Navigateur : interface HTML, CSS, JavaScript"]
+    N -- "requêtes /api (formulaire, images)" --> S
+    subgraph EXE["DiagPalu.exe (serveur local 127.0.0.1:8765)"]
+        direction TB
+        S["Serveur FastAPI"]
+        S -- images --> V["Module vision (onnxruntime)"]
+        M1[("malaria_cnn.onnx")] --- V
+        V -- "parasitémie, confiance" --> F["Base de faits"]
+        S -- "réponses cliniques" --> F
+        F --> E["Moteur d'inférence : chaînage avant et arrière"]
+        R[("regles.json : 31 règles")] --> E
+        E --> X["Module d'explication"]
+    end
+    X -- "orientation, certitude, pourquoi, trace" --> N

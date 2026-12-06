@@ -89,9 +89,17 @@ def main() -> None:
     copier_dossier(RACINE / "training" / "outputs", programme / "Entrainement", "Entrainement")
 
     shutil.copy2(LISEZ_MOI, DESTINATION / "LISEZ-MOI.txt")
-    for dossier, texte in (("1_Rapport", "Placer ici le rapport au format Word (.docx) et PDF.\n"),
-                           ("2_Video", "Placer ici la vidéo de présentation du groupe.\n")):
-        (DESTINATION / dossier / "A_COMPLETER.txt").write_text(texte, encoding="utf-8")
+    # Rapport : copié s'il a été généré (docs/rapport/), sinon un rappel est laissé
+    rapports = [RACINE / "docs" / "rapport" / f"Rapport_DiagPalu_Groupe8.{ext}" for ext in ("docx", "pdf")]
+    if all(r.exists() for r in rapports):
+        for r in rapports:
+            shutil.copy2(r, DESTINATION / "1_Rapport" / r.name)
+        print("  1_Rapport : rapport Word et PDF copiés")
+    else:
+        (DESTINATION / "1_Rapport" / "A_COMPLETER.txt").write_text(
+            "Placer ici le rapport au format Word (.docx) et PDF.\n", encoding="utf-8")
+    (DESTINATION / "2_Video" / "A_COMPLETER.txt").write_text(
+        "Placer ici la vidéo de présentation du groupe.\n", encoding="utf-8")
     print(f"Terminé : {taille(DESTINATION)} au total")
 
 

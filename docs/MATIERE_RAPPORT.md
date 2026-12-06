@@ -236,15 +236,15 @@ Exemple déroulé (scénario B : adulte fébrile à 38,9 °C, frissons, céphal�
 |---|---|---|---|
 | 1 | R01 fièvre confirmée | 1,0 x min(1, 1) | 1,00 |
 | 2 | R05 aucun signe de gravité | 1,0 x 1 | 1,00 |
-| 3 | R19 analyse positive (20 % >= 10 %) | 0,9 x min(1 ; 0,95) | 0,855 |
+| 3 | R19 analyse positive (20 % >= 10 %) | 0,9 x min(1 ; 0,989) | 0,890 |
 | 4 | R06 suspicion (fièvre + frissons + endémie) | 0,6 x 1 | 0,60 |
 | 5 | R07 suspicion (fièvre + endémie) | 0,6 + 0,4 x (1 - 0,6) | 0,76 |
 | 6 | R08 suspicion (céphalées) | 0,76 + 0,3 x (1 - 0,76) | 0,832 |
-| 7 | R21 paludisme confirmé | 0,8 x 0,855 | 0,684 |
-| 8 | R22 confirmation concordante | 0,684 + (0,5 x min(0,855 ; 0,832)) x (1 - 0,684) | 0,816 |
-| 9 | R25 paludisme simple : **O3** | 0,9 x min(0,816 ; 1) | **0,73** |
+| 7 | R21 paludisme confirmé | 0,8 x 0,890 | 0,712 |
+| 8 | R22 confirmation concordante | 0,712 + (0,5 x min(0,890 ; 0,832)) x (1 - 0,712) | 0,832 |
+| 9 | R25 paludisme simple : **O3** | 0,9 x min(0,832 ; 1) | **0,75** |
 
-Le CF de 0,95 sur la parasitémie est la confiance moyenne du CNN sur les 10 cellules.
+Le CF de 0,989 sur la parasitémie est la confiance moyenne mesurée par le CNN sur les 10 cellules du scénario B.
 
 ---
 
@@ -350,10 +350,14 @@ Les signes de gravité sont dans une section rouge et valent « non » par défa
 
 | Scénario | Saisie | Images | Résultat | Règles déclenchées |
 |---|---|---|---|---|
-| A, patient sain | adulte, 36,8 °C, aucun symptôme | 10 saines (0 %) | **O1, 60 %** | R02, R05, R18, R10, R28 |
-| B, paludisme simple | 38,9 °C, frissons, céphalées | 2 parasitées sur 10 (20 %) | **O3, 73 %** | R01, R05, R19, R06, R07, R08, R21, R22, R25 |
+| A, patient sain | adulte, 36,8 °C, aucun symptôme | 10 saines (0 %) | **O1, 63 %** | R02, R05, R18, R10, R28 |
+| B, paludisme simple | 38,9 °C, frissons, céphalées | 2 parasitées sur 10 (20 %) | **O3, 75 %** | R01, R05, R19, R06, R07, R08, R21, R22, R25 |
 | C, paludisme grave | enfant de 3 ans, 39,2 °C, convulsions | 6 parasitées sur 10 (60 %) | **O4, 99 %** | R01, R04, R19, R20, R11, R15, R16, R17, R23, R24, R07, R21, R22, R30, R31 |
 | D, clinique seule | 38,5 °C, frissons | aucune | **O2, 73 %** | R01, R05, R06, R07, R26, R27 |
+
+Les certitudes ci-dessus sont celles affichées par l'application, avec la confiance réelle du CNN
+(99,3 %, 98,9 % et 99,1 % pour A, B et C). Les tests automatiques utilisent une confiance fixée à 95 %,
+ce qui donne 60 % et 73 % pour A et B.
 
 Honnêteté sur les images : les images des scénarios ont été choisies parmi celles que le CNN classe
 correctement. Sur 200 images tirées au hasard du jeu de test, 189 sont correctement classées (94,5 %).
