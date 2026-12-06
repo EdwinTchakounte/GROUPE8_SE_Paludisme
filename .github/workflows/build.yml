@@ -1,0 +1,80 @@
+# Intégration continue de DiagPalu :
+# 1. tests pytest ;
+# 2. construction de l'exécutable Windows et Linux (PyInstaller --onedir) ;
+# 3. test de fumée : l'exécutable démarre, répond à l'API, classe des images, puis s'arrête.
+name: Construction DiagPalu
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - run: pytest -q
+
+  construction:
+    needs: tests
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt -r requirements-dev.txt
+      - name: PyInstaller
+        run: python -m PyInstaller build/diagpalu.spec --distpath build/dist --workpath build/work --noconfirm
+
+      - name: Vérification (aucune bibliothèque d'entraînement embarquée)
+        shell: bash
+        run: |
+          if ls build/dist/DiagPalu/_internal | grep -iE "^(torch|tensorflow|matplotlib|sklearn)"; then
+            echo "Bibliothèque interdite embarquée"; exit 1
+          fi
+          du -sh build/dist/DiagPalu
+
+      - name: Test de fumée (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:DIAGPALU_PORT = "8799"; $env:DIAGPALU_SANS_NAVIGATEUR = "1"
+          $proc = Start-Process -FilePath "build\dist\DiagPalu\DiagPalu.exe" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try { $r = Invoke-RestMethod http://127.0.0.1:8799/api/sante; $ok = $true; break } catch { Start-Sleep 1 }
+          }
+          if (-not $ok) { Get-Content "$env:TEMP\diagpalu.log" -ErrorAction SilentlyContinue; throw "DiagPalu.exe ne répond pas" }
+          $r | ConvertTo-Json
+          if (-not $r.modele_disponible -or $r.nb_regles -lt 20) { throw "Ressources manquantes dans l'exécutable" }
+          curl.exe -s -f -X POST http://127.0.0.1:8799/api/analyser-images -F "images=@data/demo/scenario_C_grave/cellule_01.png"
+          if ($LASTEXITCODE -ne 0) { throw "Analyse d'image impossible" }
+          Invoke-RestMethod -Method Post http://127.0.0.1:8799/api/quitter
+          if (-not $proc.WaitForExit(15000)) { throw "DiagPalu.exe ne s'arrête pas" }
+
+      - name: Test de fumée (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          DIAGPALU_PORT=8799 DIAGPALU_SANS_NAVIGATEUR=1 build/dist/DiagPalu/DiagPalu &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8799/api/sante && break; sleep 1; done
+          curl -sf -X POST http://127.0.0.1:8799/api/analyser-images -F "images=@data/demo/scenario_C_grave/cellule_01.png"
+          curl -sf -X POST http://127.0.0.1:8799/api/quitter
+          sleep 3; ! pgrep -x DiagPalu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DiagPalu-${{ runner.os }}
+          path: build/dist/DiagPalu
+          retention-days: 30
