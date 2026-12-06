@@ -74,6 +74,11 @@ et un avertissement « outil pédagogique d'aide à la décision ».
 ```
 
 Opérateurs à supporter : `==`, `!=`, `>`, `>=`, `<`, `<=`, `in`.
+
+Le fichier contient deux sections : `faits` (vocabulaire : chaque fait avec sa `question` et son `type`
+parmi `booleen`, `nombre`, `texte`) et `regles`. Champ facultatif `priorite` (entier, défaut 0) :
+les règles de plus forte priorité sont déclenchées en premier (ex. règles de gravité).
+Une prémisse n'est satisfaite que si son fait a un CF >= 0,2 (seuil MYCIN).
 Une règle peut aussi avoir `"si_un_parmi"` (disjonction) en plus de `"si"` (conjonction).
 
 ### 3.2 Familles de règles (environ 20 à 30 règles au total)
