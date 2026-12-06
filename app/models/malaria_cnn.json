@@ -1,0 +1,12 @@
+{
+  "classes": [
+    "saine",
+    "parasitee"
+  ],
+  "taille_image": 64,
+  "moyenne": 0.5,
+  "ecart_type": 0.5,
+  "entree": "image",
+  "sortie": "probabilites",
+  "graine": 42
+}

@@ -1,0 +1,2 @@
+Scénario D : clinique seule. Aucune image : cliquer sur « Passer » à l'étape frottis.
+Saisir : fièvre 38,5 °C, frissons, zone d'endémie. Orientation attendue : O2.

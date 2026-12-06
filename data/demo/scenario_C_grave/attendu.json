@@ -1,0 +1,46 @@
+{
+  "nb_saines": 4,
+  "nb_parasitees": 6,
+  "fichiers": {
+    "cellule_01.png": {
+      "classe": "parasitee",
+      "p_parasitee": 0.99998
+    },
+    "cellule_02.png": {
+      "classe": "parasitee",
+      "p_parasitee": 0.99668
+    },
+    "cellule_03.png": {
+      "classe": "parasitee",
+      "p_parasitee": 0.99953
+    },
+    "cellule_04.png": {
+      "classe": "parasitee",
+      "p_parasitee": 1.0
+    },
+    "cellule_05.png": {
+      "classe": "parasitee",
+      "p_parasitee": 1.0
+    },
+    "cellule_06.png": {
+      "classe": "saine",
+      "p_parasitee": 0.07241
+    },
+    "cellule_07.png": {
+      "classe": "parasitee",
+      "p_parasitee": 0.99993
+    },
+    "cellule_08.png": {
+      "classe": "saine",
+      "p_parasitee": 0.00836
+    },
+    "cellule_09.png": {
+      "classe": "saine",
+      "p_parasitee": 0.00865
+    },
+    "cellule_10.png": {
+      "classe": "saine",
+      "p_parasitee": 0.00062
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "nb_images_test": 2756,
+  "accuracy": 0.9623,
+  "precision": 0.9705,
+  "rappel": 0.9536,
+  "f1": 0.9619,
+  "specificite": 0.971,
+  "matrice_confusion": {
+    "vrais_negatifs": 1338,
+    "faux_positifs": 40,
+    "faux_negatifs": 64,
+    "vrais_positifs": 1314
+  },
+  "classe_positive": "parasitee",
+  "seuil": 0.5,
+  "evalue_avec": "pytorch",
+  "nb_epoques": 15
+}
