@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DiagPalu : aide au diagnostic du paludisme</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>DiagPalu</h1>
+    <p class="sous-titre">Système expert d'aide au diagnostic du paludisme</p>
+  </header>
+
+  <div class="avertissement" id="avertissement">
+    Outil pédagogique d'aide à la décision. Ne remplace pas l'avis d'un professionnel de santé
+    ni un examen de laboratoire.
+  </div>
+
+  <main>
+    <section id="ecran-accueil" class="carte">
+      <h2>Accueil</h2>
+      <p>Le système combine les signes cliniques du patient et l'analyse d'images de cellules sanguines
+        pour proposer une orientation, avec un facteur de certitude et une explication.</p>
+      <div class="boutons">
+        <button id="btn-nouveau" disabled>Nouveau patient</button>
+        <button id="btn-arriere" class="secondaire" disabled>Mode chaînage arrière</button>
+      </div>
+      <p class="etat" id="etat-serveur">Connexion au moteur...</p>
+    </section>
+  </main>
+
+  <footer>
+    <span>Groupe 8 : ENSPD, Université de Douala, GLO 5</span>
+    <button id="btn-quitter" class="danger">Quitter</button>
+  </footer>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

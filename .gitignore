@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Données brutes (dataset Kaggle, trop volumineux)
+data/raw/
+
+# Packaging
+build/dist/
+build/work/
+dist/
+*.egg-info/
+
+# Livraison (clé USB construite localement)
+livraison/
+
+# Divers
+.ipynb_checkpoints/
+*.pth
+.DS_Store
+.idea/
+.vscode/

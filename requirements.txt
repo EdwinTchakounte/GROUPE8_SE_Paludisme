@@ -1,0 +1,7 @@
+# Dépendances de l'application livrée (légères : pas de torch ni de tensorflow)
+fastapi>=0.110
+uvicorn>=0.29
+python-multipart>=0.0.9   # réception des images envoyées par le navigateur
+pillow>=10.0
+numpy>=1.26
+onnxruntime>=1.17
