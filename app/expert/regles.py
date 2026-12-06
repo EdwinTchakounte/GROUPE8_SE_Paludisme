@@ -98,6 +98,7 @@ class Regle:
     source: str
     priorite: int = 0
     rang: int = 0  # position dans le fichier, sert à départager les conflits
+    famille: str = ""
 
     def faits_utilises(self) -> list[str]:
         return [p.fait for p in self.si + self.si_un_parmi]
@@ -109,6 +110,7 @@ class BaseDeRegles:
 
     regles: list[Regle]
     faits_declares: dict[str, dict] = field(default_factory=dict)
+    orientations: dict[str, dict] = field(default_factory=dict)
 
     def regles_concluant(self, nom_fait: str) -> list[Regle]:
         """Règles dont la conclusion porte sur ce fait (utile au chaînage arrière)."""
@@ -121,6 +123,14 @@ class BaseDeRegles:
     def question(self, nom_fait: str) -> str:
         """Texte de la question à poser à l'utilisateur pour ce fait."""
         return self.faits_declares.get(nom_fait, {}).get("question", f"Valeur de « {nom_fait} » ?")
+
+    def libelle(self, nom_fait: str) -> str:
+        """Nom lisible d'un fait (libellé, sinon question, sinon nom technique)."""
+        declaration = self.faits_declares.get(nom_fait, {})
+        return declaration.get("libelle") or declaration.get("question") or nom_fait
+
+    def type_du_fait(self, nom_fait: str) -> str:
+        return self.faits_declares.get(nom_fait, {}).get("type", "booleen")
 
     def obtenir(self, identifiant: str) -> Regle | None:
         return next((r for r in self.regles if r.id == identifiant), None)
@@ -179,7 +189,17 @@ def _lire_regle(brut: dict, rang: int) -> Regle:
         source=brut["source"],
         priorite=int(brut.get("priorite", 0)),
         rang=rang,
+        famille=brut.get("famille", ""),
     )
+
+
+def _valeur_compatible(valeur: Any, type_fait: str) -> bool:
+    """Vérifie qu'une valeur de règle a le bon type pour le fait (ex. pas de « oui » pour un nombre)."""
+    if type_fait == "booleen":
+        return isinstance(valeur, bool)
+    if type_fait == "nombre":
+        return isinstance(valeur, (int, float)) and not isinstance(valeur, bool)
+    return isinstance(valeur, str)
 
 
 def construire_base(donnees: dict) -> BaseDeRegles:
@@ -207,8 +227,24 @@ def construire_base(donnees: dict) -> BaseDeRegles:
             for nom in r.faits_utilises() + [r.conclusion_fait]:
                 if nom not in faits_declares:
                     raise ErreurBaseDeRegles(f"{r.id} : fait « {nom} » non déclaré dans la section « faits ».")
+            # Cohérence des types : valeur comparée et valeur conclue
+            for p in r.si + r.si_un_parmi:
+                type_fait = faits_declares[p.fait].get("type", "booleen")
+                valeurs = p.valeur if p.op == "in" else [p.valeur]
+                if not all(_valeur_compatible(v, type_fait) for v in valeurs):
+                    raise ErreurBaseDeRegles(f"{r.id} : la valeur {p.valeur!r} ne correspond pas au type « {type_fait} » du fait « {p.fait} ».")
+            type_conclusion = faits_declares[r.conclusion_fait].get("type", "booleen")
+            if not _valeur_compatible(r.conclusion_valeur, type_conclusion):
+                raise ErreurBaseDeRegles(f"{r.id} : la conclusion {r.conclusion_valeur!r} ne correspond pas au type du fait « {r.conclusion_fait} ».")
 
-    return BaseDeRegles(regles, faits_declares)
+    # Les orientations conclues doivent être décrites dans la section « orientations ».
+    orientations = donnees.get("orientations", {})
+    if orientations:
+        for r in regles:
+            if r.conclusion_fait == "orientation" and r.conclusion_valeur not in orientations:
+                raise ErreurBaseDeRegles(f"{r.id} : orientation « {r.conclusion_valeur} » non décrite dans « orientations ».")
+
+    return BaseDeRegles(regles, faits_declares, orientations)
 
 
 def charger_regles(chemin: Path) -> BaseDeRegles:

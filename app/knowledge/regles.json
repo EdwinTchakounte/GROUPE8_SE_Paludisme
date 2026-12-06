@@ -1,0 +1,389 @@
+{
+  "_commentaire": "Base de connaissances DiagPalu (Groupe 8). Les CF sont des estimations du groupe, justifiées dans le rapport. Priorités : 20 = faits dérivés et lecture du CNN, 10 = gravité, 5 = urgence, 0 = autres.",
+
+  "orientations": {
+    "O1": {"libelle": "Paludisme peu probable : rechercher une autre cause de la fièvre", "couleur": "vert"},
+    "O2": {"libelle": "Suspicion de paludisme : confirmer par TDR ou microscopie", "couleur": "jaune"},
+    "O3": {"libelle": "Paludisme simple probable : traitement selon le protocole national, suivi", "couleur": "orange"},
+    "O4": {"libelle": "Paludisme grave probable : URGENCE, référer immédiatement vers un centre de prise en charge", "couleur": "rouge"}
+  },
+
+  "faits": {
+    "age":                      {"type": "nombre",  "question": "Quel est l'âge du patient (en années) ?"},
+    "sexe":                     {"type": "texte",   "question": "Quel est le sexe du patient (F ou M) ?"},
+    "enceinte":                 {"type": "booleen", "question": "La patiente est-elle enceinte ?"},
+    "zone_endemie":             {"type": "booleen", "question": "Le patient vit-il en zone d'endémie ou y a-t-il séjourné récemment ?"},
+    "fievre_declaree":          {"type": "booleen", "question": "Le patient a-t-il eu de la fièvre dans les 48 dernières heures ?"},
+    "temperature_mesuree":      {"type": "booleen", "question": "La température a-t-elle été mesurée ?"},
+    "temperature":              {"type": "nombre",  "question": "Quelle est la température mesurée (en °C) ?"},
+    "frissons":                 {"type": "booleen", "question": "Le patient a-t-il des frissons ?"},
+    "sueurs":                   {"type": "booleen", "question": "Le patient a-t-il des sueurs ?"},
+    "cephalees":                {"type": "booleen", "question": "Le patient a-t-il des maux de tête (céphalées) ?"},
+    "courbatures":              {"type": "booleen", "question": "Le patient a-t-il des courbatures ou une fatigue inhabituelle ?"},
+    "nausees_vomissements":     {"type": "booleen", "question": "Le patient a-t-il des nausées ou des vomissements ?"},
+    "diarrhee":                 {"type": "booleen", "question": "Le patient a-t-il de la diarrhée ?"},
+    "perte_appetit":            {"type": "booleen", "question": "Le patient a-t-il perdu l'appétit ?"},
+
+    "troubles_conscience":      {"type": "booleen", "question": "Le patient présente-t-il des troubles de la conscience ou un coma ?"},
+    "prostration":              {"type": "booleen", "question": "Le patient est-il prostré (incapable de s'asseoir, se tenir debout ou marcher sans aide) ?"},
+    "convulsions_repetees":     {"type": "booleen", "question": "Le patient a-t-il eu des convulsions répétées ?"},
+    "detresse_respiratoire":    {"type": "booleen", "question": "Le patient présente-t-il une détresse respiratoire ?"},
+    "ictere":                   {"type": "booleen", "question": "Le patient a-t-il un ictère (jaunisse) ?"},
+    "urines_foncees":           {"type": "booleen", "question": "Les urines sont-elles très foncées ou très peu abondantes ?"},
+    "saignements_anormaux":     {"type": "booleen", "question": "Le patient présente-t-il des saignements anormaux ?"},
+    "paleur_intense":           {"type": "booleen", "question": "Le patient présente-t-il une pâleur intense (anémie sévère) ?"},
+    "vomissements_incoercibles":{"type": "booleen", "question": "Le patient est-il incapable de boire ou de manger à cause des vomissements ?"},
+    "etat_de_choc":             {"type": "booleen", "question": "Le patient est-il en état de choc (extrémités froides, pouls faible) ?"},
+
+    "images_analysees":         {"type": "booleen", "question": "Des images de cellules sanguines ont-elles été analysées ?"},
+    "parasitemie":              {"type": "nombre",  "question": "Quel est l'indice de parasitémie donné par le CNN (en %) ?"},
+
+    "fievre_confirmee":         {"type": "booleen", "libelle": "Fièvre confirmée"},
+    "absence_fievre":           {"type": "booleen", "libelle": "Absence de fièvre"},
+    "patient_vulnerable":       {"type": "booleen", "libelle": "Patient vulnérable (moins de 5 ans ou grossesse)"},
+    "aucun_signe_gravite":      {"type": "booleen", "libelle": "Aucun signe de gravité"},
+    "suspicion_paludisme":      {"type": "booleen", "libelle": "Suspicion clinique de paludisme"},
+    "signe_gravite":            {"type": "booleen", "libelle": "Présence d'un signe de gravité"},
+    "paludisme_grave_suspect":  {"type": "booleen", "libelle": "Paludisme grave suspecté"},
+    "frottis_negatif":          {"type": "booleen", "libelle": "Analyse des images négative"},
+    "frottis_positif":          {"type": "booleen", "libelle": "Analyse des images positive"},
+    "parasitemie_elevee":       {"type": "booleen", "libelle": "Indice de parasitémie élevé"},
+    "paludisme_confirme":       {"type": "booleen", "libelle": "Paludisme confirmé par l'analyse des images"},
+    "surveillance_rapprochee":  {"type": "booleen", "libelle": "Surveillance rapprochée recommandée"},
+    "orientation":              {"type": "texte",   "libelle": "Orientation proposée"}
+  },
+
+  "regles": [
+    {
+      "id": "R01", "famille": "Faits dérivés", "priorite": 20,
+      "description": "Une température d'au moins 37,5 °C ou une fièvre déclarée dans les 48 h confirme la fièvre",
+      "si_un_parmi": [
+        {"fait": "temperature", "op": ">=", "valeur": 37.5},
+        {"fait": "fievre_declaree", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "fievre_confirmee", "valeur": true}, "cf": 1.0,
+      "source": "OMS, Lignes directrices pour le paludisme (définition de la fièvre : température axillaire >= 37,5 °C)"
+    },
+    {
+      "id": "R02", "famille": "Faits dérivés", "priorite": 20,
+      "description": "Une température mesurée inférieure à 37,5 °C sans fièvre déclarée indique l'absence de fièvre",
+      "si": [
+        {"fait": "temperature", "op": "<", "valeur": 37.5},
+        {"fait": "fievre_declaree", "op": "==", "valeur": false}
+      ],
+      "alors": {"fait": "absence_fievre", "valeur": true}, "cf": 1.0,
+      "source": "OMS, Lignes directrices pour le paludisme"
+    },
+    {
+      "id": "R03", "famille": "Faits dérivés", "priorite": 20,
+      "description": "Sans température mesurée, l'absence de fièvre déclarée indique probablement l'absence de fièvre",
+      "si": [
+        {"fait": "temperature_mesuree", "op": "==", "valeur": false},
+        {"fait": "fievre_declaree", "op": "==", "valeur": false}
+      ],
+      "alors": {"fait": "absence_fievre", "valeur": true}, "cf": 0.8,
+      "source": "Estimation du groupe (déclaration moins fiable qu'une mesure)"
+    },
+    {
+      "id": "R04", "famille": "Faits dérivés", "priorite": 20,
+      "description": "Un enfant de moins de 5 ans ou une femme enceinte est un patient vulnérable",
+      "si_un_parmi": [
+        {"fait": "age", "op": "<", "valeur": 5},
+        {"fait": "enceinte", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "patient_vulnerable", "valeur": true}, "cf": 1.0,
+      "source": "OMS, Rapport sur le paludisme dans le monde (groupes les plus à risque)"
+    },
+    {
+      "id": "R05", "famille": "Faits dérivés", "priorite": 20,
+      "description": "Si aucun des dix signes de gravité n'est présent, il n'y a aucun signe de gravité",
+      "si": [
+        {"fait": "troubles_conscience", "op": "==", "valeur": false},
+        {"fait": "prostration", "op": "==", "valeur": false},
+        {"fait": "convulsions_repetees", "op": "==", "valeur": false},
+        {"fait": "detresse_respiratoire", "op": "==", "valeur": false},
+        {"fait": "ictere", "op": "==", "valeur": false},
+        {"fait": "urines_foncees", "op": "==", "valeur": false},
+        {"fait": "saignements_anormaux", "op": "==", "valeur": false},
+        {"fait": "paleur_intense", "op": "==", "valeur": false},
+        {"fait": "vomissements_incoercibles", "op": "==", "valeur": false},
+        {"fait": "etat_de_choc", "op": "==", "valeur": false}
+      ],
+      "alors": {"fait": "aucun_signe_gravite", "valeur": true}, "cf": 1.0,
+      "source": "OMS, Severe malaria (Trop Med Int Health, 2014, suppl. 1) : liste des critères de gravité"
+    },
+
+    {
+      "id": "R06", "famille": "Suspicion clinique", "priorite": 0,
+      "description": "Une fièvre avec frissons en zone d'endémie évoque fortement un paludisme",
+      "si": [
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true},
+        {"fait": "frissons", "op": "==", "valeur": true},
+        {"fait": "zone_endemie", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "suspicion_paludisme", "valeur": true}, "cf": 0.6,
+      "source": "OMS, Lignes directrices pour le paludisme (tableau clinique du paludisme simple)"
+    },
+    {
+      "id": "R07", "famille": "Suspicion clinique", "priorite": 0,
+      "description": "Toute fièvre en zone d'endémie doit faire suspecter un paludisme",
+      "si": [
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true},
+        {"fait": "zone_endemie", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "suspicion_paludisme", "valeur": true}, "cf": 0.4,
+      "source": "OMS, Lignes directrices pour le paludisme (tout cas fébrile en zone d'endémie est suspect)"
+    },
+    {
+      "id": "R08", "famille": "Suspicion clinique", "priorite": 0,
+      "description": "Une fièvre accompagnée de signes non spécifiques (sueurs, céphalées, courbatures, troubles digestifs, perte d'appétit) renforce la suspicion",
+      "si": [
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true}
+      ],
+      "si_un_parmi": [
+        {"fait": "sueurs", "op": "==", "valeur": true},
+        {"fait": "cephalees", "op": "==", "valeur": true},
+        {"fait": "courbatures", "op": "==", "valeur": true},
+        {"fait": "nausees_vomissements", "op": "==", "valeur": true},
+        {"fait": "diarrhee", "op": "==", "valeur": true},
+        {"fait": "perte_appetit", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "suspicion_paludisme", "valeur": true}, "cf": 0.3,
+      "source": "OMS, Lignes directrices pour le paludisme (symptômes non spécifiques)"
+    },
+    {
+      "id": "R09", "famille": "Suspicion clinique", "priorite": 0,
+      "description": "L'absence de séjour en zone d'endémie rend le paludisme moins probable",
+      "si": [
+        {"fait": "zone_endemie", "op": "==", "valeur": false}
+      ],
+      "alors": {"fait": "suspicion_paludisme", "valeur": true}, "cf": -0.5,
+      "source": "Estimation du groupe (exposition au risque)"
+    },
+    {
+      "id": "R10", "famille": "Suspicion clinique", "priorite": 0,
+      "description": "L'absence de fièvre rend le paludisme peu probable",
+      "si": [
+        {"fait": "absence_fievre", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "suspicion_paludisme", "valeur": true}, "cf": -0.6,
+      "source": "Estimation du groupe (la fièvre est le signe cardinal du paludisme)"
+    },
+
+    {
+      "id": "R11", "famille": "Gravité", "priorite": 10,
+      "description": "Un trouble neurologique (troubles de la conscience, prostration, convulsions répétées) est un signe de gravité",
+      "si_un_parmi": [
+        {"fait": "troubles_conscience", "op": "==", "valeur": true},
+        {"fait": "prostration", "op": "==", "valeur": true},
+        {"fait": "convulsions_repetees", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "signe_gravite", "valeur": true}, "cf": 0.9,
+      "source": "OMS, Severe malaria (Trop Med Int Health, 2014, suppl. 1)"
+    },
+    {
+      "id": "R12", "famille": "Gravité", "priorite": 10,
+      "description": "Une détresse respiratoire ou un état de choc est un signe de gravité",
+      "si_un_parmi": [
+        {"fait": "detresse_respiratoire", "op": "==", "valeur": true},
+        {"fait": "etat_de_choc", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "signe_gravite", "valeur": true}, "cf": 0.9,
+      "source": "OMS, Severe malaria (Trop Med Int Health, 2014, suppl. 1)"
+    },
+    {
+      "id": "R13", "famille": "Gravité", "priorite": 10,
+      "description": "Un ictère, des urines foncées ou rares, ou des saignements anormaux sont des signes de gravité",
+      "si_un_parmi": [
+        {"fait": "ictere", "op": "==", "valeur": true},
+        {"fait": "urines_foncees", "op": "==", "valeur": true},
+        {"fait": "saignements_anormaux", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "signe_gravite", "valeur": true}, "cf": 0.8,
+      "source": "OMS, Severe malaria (Trop Med Int Health, 2014, suppl. 1)"
+    },
+    {
+      "id": "R14", "famille": "Gravité", "priorite": 10,
+      "description": "Une pâleur intense ou des vomissements incoercibles sont des signes de gravité",
+      "si_un_parmi": [
+        {"fait": "paleur_intense", "op": "==", "valeur": true},
+        {"fait": "vomissements_incoercibles", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "signe_gravite", "valeur": true}, "cf": 0.7,
+      "source": "OMS, Severe malaria (Trop Med Int Health, 2014, suppl. 1) ; PCIME (signes de danger chez l'enfant)"
+    },
+    {
+      "id": "R15", "famille": "Gravité", "priorite": 10,
+      "description": "Un signe de gravité chez un patient fébrile fait suspecter un paludisme grave",
+      "si": [
+        {"fait": "signe_gravite", "op": "==", "valeur": true},
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "paludisme_grave_suspect", "valeur": true}, "cf": 0.8,
+      "source": "OMS, Lignes directrices pour le paludisme (définition du paludisme grave)"
+    },
+    {
+      "id": "R16", "famille": "Gravité", "priorite": 10,
+      "description": "Un signe de gravité avec des parasites détectés fait suspecter fortement un paludisme grave",
+      "si": [
+        {"fait": "signe_gravite", "op": "==", "valeur": true},
+        {"fait": "frottis_positif", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "paludisme_grave_suspect", "valeur": true}, "cf": 0.9,
+      "source": "OMS, Lignes directrices pour le paludisme (définition du paludisme grave)"
+    },
+    {
+      "id": "R17", "famille": "Gravité", "priorite": 10,
+      "description": "Un indice de parasitémie élevé chez un patient fébrile est un argument de gravité",
+      "si": [
+        {"fait": "parasitemie_elevee", "op": "==", "valeur": true},
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "paludisme_grave_suspect", "valeur": true}, "cf": 0.5,
+      "source": "OMS, Severe malaria 2014 (hyperparasitémie) ; seuil adapté à l'indice pédagogique (voir rapport)"
+    },
+
+    {
+      "id": "R18", "famille": "Résultats du CNN", "priorite": 20,
+      "description": "Un indice de parasitémie inférieur à 10 % rend l'analyse des images négative",
+      "si": [
+        {"fait": "images_analysees", "op": "==", "valeur": true},
+        {"fait": "parasitemie", "op": "<", "valeur": 10}
+      ],
+      "alors": {"fait": "frottis_negatif", "valeur": true}, "cf": 0.9,
+      "source": "Estimation du groupe (tolérance d'une erreur du CNN sur 10 cellules)"
+    },
+    {
+      "id": "R19", "famille": "Résultats du CNN", "priorite": 20,
+      "description": "Un indice de parasitémie d'au moins 10 % rend l'analyse des images positive",
+      "si": [
+        {"fait": "images_analysees", "op": "==", "valeur": true},
+        {"fait": "parasitemie", "op": ">=", "valeur": 10}
+      ],
+      "alors": {"fait": "frottis_positif", "valeur": true}, "cf": 0.9,
+      "source": "Estimation du groupe (rappel du CNN mesuré sur le jeu de test)"
+    },
+    {
+      "id": "R20", "famille": "Résultats du CNN", "priorite": 20,
+      "description": "Un indice de parasitémie d'au moins 50 % est considéré comme élevé",
+      "si": [
+        {"fait": "images_analysees", "op": "==", "valeur": true},
+        {"fait": "parasitemie", "op": ">=", "valeur": 50}
+      ],
+      "alors": {"fait": "parasitemie_elevee", "valeur": true}, "cf": 0.8,
+      "source": "Estimation du groupe : seuil adapté à l'indice pédagogique (cellules déjà isolées, voir rapport)"
+    },
+    {
+      "id": "R21", "famille": "Résultats du CNN", "priorite": 0,
+      "description": "Une analyse des images positive confirme le paludisme",
+      "si": [
+        {"fait": "frottis_positif", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "paludisme_confirme", "valeur": true}, "cf": 0.8,
+      "source": "OMS, Lignes directrices pour le paludisme (confirmation parasitologique avant traitement)"
+    },
+    {
+      "id": "R22", "famille": "Résultats du CNN", "priorite": 0,
+      "description": "Une analyse positive concordante avec la suspicion clinique renforce la confirmation",
+      "si": [
+        {"fait": "frottis_positif", "op": "==", "valeur": true},
+        {"fait": "suspicion_paludisme", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "paludisme_confirme", "valeur": true}, "cf": 0.5,
+      "source": "Estimation du groupe (concordance clinique et biologique)"
+    },
+
+    {
+      "id": "R23", "famille": "Fusion et orientation", "priorite": 5,
+      "description": "Une suspicion de paludisme grave impose une référence en urgence",
+      "si": [
+        {"fait": "paludisme_grave_suspect", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O4"}, "cf": 0.95,
+      "source": "OMS, Lignes directrices pour le paludisme (prise en charge du paludisme grave)"
+    },
+    {
+      "id": "R24", "famille": "Fusion et orientation", "priorite": 5,
+      "description": "Un signe de gravité impose une référence en urgence, même sans fièvre ni confirmation",
+      "si": [
+        {"fait": "signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O4"}, "cf": 0.6,
+      "source": "PCIME (OMS/UNICEF) : tout signe de danger impose une référence urgente"
+    },
+    {
+      "id": "R25", "famille": "Fusion et orientation", "priorite": 0,
+      "description": "Un paludisme confirmé sans signe de gravité est un paludisme simple",
+      "si": [
+        {"fait": "paludisme_confirme", "op": "==", "valeur": true},
+        {"fait": "aucun_signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O3"}, "cf": 0.9,
+      "source": "OMS, Lignes directrices pour le paludisme (paludisme simple)"
+    },
+    {
+      "id": "R26", "famille": "Fusion et orientation", "priorite": 0,
+      "description": "Une suspicion clinique sans analyse d'images doit être confirmée par un test",
+      "si": [
+        {"fait": "suspicion_paludisme", "op": "==", "valeur": true},
+        {"fait": "images_analysees", "op": "==", "valeur": false},
+        {"fait": "aucun_signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O2"}, "cf": 0.8,
+      "source": "OMS, Lignes directrices pour le paludisme (tester avant de traiter)"
+    },
+    {
+      "id": "R27", "famille": "Fusion et orientation", "priorite": 0,
+      "description": "Toute fièvre sans analyse d'images justifie un test de confirmation",
+      "si": [
+        {"fait": "fievre_confirmee", "op": "==", "valeur": true},
+        {"fait": "images_analysees", "op": "==", "valeur": false},
+        {"fait": "aucun_signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O2"}, "cf": 0.3,
+      "source": "OMS, stratégie T3 (Tester, Traiter, Suivre)"
+    },
+    {
+      "id": "R28", "famille": "Fusion et orientation", "priorite": 0,
+      "description": "Une analyse des images négative sans signe de gravité oriente vers une autre cause",
+      "si": [
+        {"fait": "frottis_negatif", "op": "==", "valeur": true},
+        {"fait": "aucun_signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O1"}, "cf": 0.7,
+      "source": "OMS, Lignes directrices pour le paludisme (résultat négatif : rechercher une autre cause)"
+    },
+    {
+      "id": "R29", "famille": "Fusion et orientation", "priorite": 0,
+      "description": "Sans fièvre, sans signe de gravité et sans analyse d'images, le paludisme est peu probable",
+      "si": [
+        {"fait": "absence_fievre", "op": "==", "valeur": true},
+        {"fait": "images_analysees", "op": "==", "valeur": false},
+        {"fait": "aucun_signe_gravite", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O1"}, "cf": 0.6,
+      "source": "Estimation du groupe"
+    },
+
+    {
+      "id": "R30", "famille": "Vulnérabilité", "priorite": 0,
+      "description": "Chez un patient vulnérable, une suspicion de paludisme grave renforce l'urgence",
+      "si": [
+        {"fait": "patient_vulnerable", "op": "==", "valeur": true},
+        {"fait": "paludisme_grave_suspect", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "orientation", "valeur": "O4"}, "cf": 0.8,
+      "source": "OMS, Lignes directrices pour le paludisme (enfants de moins de 5 ans et femmes enceintes)"
+    },
+    {
+      "id": "R31", "famille": "Vulnérabilité", "priorite": 0,
+      "description": "Un patient vulnérable atteint de paludisme doit bénéficier d'une surveillance rapprochée",
+      "si": [
+        {"fait": "patient_vulnerable", "op": "==", "valeur": true},
+        {"fait": "paludisme_confirme", "op": "==", "valeur": true}
+      ],
+      "alors": {"fait": "surveillance_rapprochee", "valeur": true}, "cf": 0.9,
+      "source": "OMS, Lignes directrices pour le paludisme (enfants de moins de 5 ans et femmes enceintes)"
+    }
+  ]
+}

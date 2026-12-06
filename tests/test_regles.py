@@ -92,3 +92,19 @@ def test_premisse_fait_inconnu_ou_trop_incertain():
 
 def test_comparaison_types_incompatibles_est_fausse():
     assert Premisse("t", ">", 37.5).comparer("abc") is False
+
+
+def test_type_de_valeur_incoherent():
+    donnees = {"faits": {"a": {"type": "nombre"}, "b": {}}, "regles": [regle()]}
+    with pytest.raises(ErreurBaseDeRegles, match="type « nombre »"):
+        construire_base(donnees)
+
+
+def test_orientation_non_decrite():
+    donnees = {
+        "faits": {"a": {}, "orientation": {"type": "texte"}},
+        "orientations": {"O1": {"libelle": "x"}},
+        "regles": [regle(alors={"fait": "orientation", "valeur": "O9"})],
+    }
+    with pytest.raises(ErreurBaseDeRegles, match="O9"):
+        construire_base(donnees)
