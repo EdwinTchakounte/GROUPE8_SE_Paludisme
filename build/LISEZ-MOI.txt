@@ -1,0 +1,108 @@
+﻿DiagPalu : système expert d'aide au diagnostic du paludisme
+============================================================
+
+Groupe 8, cours Intelligence Artificielle et Systèmes Experts
+ENSPD, Université de Douala, GLO 5 Alternance, année 2026-2027
+
+  TCHAMBA TCHAKOUNTE Edwin      24G01867
+  SONHAFOUO MANFOUO Jeannia     24G01808
+  KAMENI PADJI Darcel Andrea    24G01764
+
+Outil pédagogique d'aide à la décision. Ne remplace pas l'avis d'un
+professionnel de santé ni un examen de laboratoire.
+
+
+CONTENU DE LA CLÉ
+-----------------
+
+  1_Rapport/                 rapport au format Word (.docx) et PDF
+  2_Video/                   vidéo de présentation du groupe
+  3_Programme_et_Donnees/
+    Executable_Windows/      DiagPalu prêt à l'emploi pour Windows
+    Executable_Linux/        DiagPalu prêt à l'emploi pour Linux
+    Donnees_test/            images de cellules pour tester l'application
+    Code_source/             code complet du projet (Python, interface, tests)
+    Entrainement/            métriques, courbes et matrice de confusion du CNN
+
+
+LANCER DIAGPALU SOUS WINDOWS (aucune installation nécessaire)
+-------------------------------------------------------------
+
+  1. Copier le dossier 3_Programme_et_Donnees/Executable_Windows/DiagPalu
+     sur le disque de l'ordinateur (le lancement depuis la clé fonctionne
+     aussi, mais il est plus lent).
+  2. Ouvrir ce dossier et double-cliquer sur DiagPalu.exe.
+     Le dossier _internal doit rester à côté de DiagPalu.exe.
+  3. L'application s'ouvre dans le navigateur par défaut (Chrome, Edge,
+     Firefox) au bout de quelques secondes.
+     Si le navigateur ne s'ouvre pas, taper cette adresse dans la barre
+     d'adresse :  http://127.0.0.1:8765
+  4. Pour fermer : cliquer sur le bouton « Quitter » en bas de la page.
+     Si l'onglet est fermé sans cliquer sur « Quitter », DiagPalu s'arrête
+     tout seul au bout de 3 minutes.
+
+  Si Windows affiche « Windows a protégé votre ordinateur » (SmartScreen) :
+  l'exécutable n'est pas signé numériquement, ce qui est normal pour un
+  projet étudiant. Cliquer sur « Informations complémentaires », puis sur
+  « Exécuter quand même ».
+
+  Si un antivirus met DiagPalu.exe en quarantaine : le restaurer, ou
+  l'autoriser pour ce dossier. Il s'agit d'un faux positif courant avec
+  les programmes Python empaquetés par PyInstaller.
+
+  Configuration requise : Windows 10 ou 11, 64 bits, un navigateur récent.
+  DiagPalu fonctionne hors ligne et n'est accessible que depuis l'ordinateur
+  lui-même (adresse 127.0.0.1) : rien n'est exposé sur le réseau.
+  En cas de problème, un journal est écrit dans %TEMP%\diagpalu.log
+
+
+LANCER DIAGPALU SOUS LINUX
+--------------------------
+
+  Copier le dossier Executable_Linux/DiagPalu sur le disque, puis dans un
+  terminal ouvert dans ce dossier :
+      chmod +x DiagPalu
+      ./DiagPalu
+
+
+TESTER AVEC LES DONNÉES FOURNIES
+--------------------------------
+
+  Sur chaque écran « Examen clinique », les signes de gravité sont à
+  « non » par défaut. À l'étape « Frottis sanguin », sélectionner les
+  10 images du dossier indiqué (Donnees_test/...).
+
+  Scénario A, patient sain
+    Adulte de 30 ans, sans fièvre (36,8 °C), aucun symptôme.
+    Images : scenario_A_sain                  Résultat attendu : O1 (vert)
+
+  Scénario B, paludisme simple
+    Adulte, fièvre déclarée, 38,9 °C, frissons, céphalées.
+    Images : scenario_B_simple                Résultat attendu : O3 (orange)
+
+  Scénario C, paludisme grave
+    Enfant de 3 ans, fièvre déclarée, 39,2 °C, convulsions répétées.
+    Images : scenario_C_grave                 Résultat attendu : O4 (rouge)
+
+  Scénario D, clinique seule (sans images)
+    Adulte, fièvre déclarée, 38,5 °C, frissons.
+    Cliquer sur « Passer (sans images) ».     Résultat attendu : O2 (jaune)
+
+  Le dossier Donnees_test/cellules contient 100 cellules saines et 100
+  cellules parasitées supplémentaires, pour essayer d'autres combinaisons.
+
+  Le résultat affiche l'orientation, son degré de certitude, l'explication
+  (« Pourquoi ? »), la trace des règles déclenchées, et peut être exporté
+  en rapport texte. Le mode « chaînage arrière », accessible depuis
+  l'accueil, vérifie une hypothèse en posant les questions une à une.
+
+
+RELANCER DEPUIS LE CODE SOURCE (facultatif, Python 3.11 ou plus)
+----------------------------------------------------------------
+
+  Dans Code_source :
+      python -m venv .venv
+      .venv\Scripts\activate          (Linux : source .venv/bin/activate)
+      pip install -r requirements.txt -r requirements-dev.txt
+      python -m app.main              lance l'application
+      pytest -q                       lance les tests automatiques

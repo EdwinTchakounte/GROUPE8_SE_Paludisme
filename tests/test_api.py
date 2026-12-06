@@ -110,3 +110,9 @@ def test_page_et_ressources_statiques():
     assert client.get("/js/app.js").status_code == 200
     assert client.get("/css/style.css").status_code == 200
     assert "http" not in page.replace("http-equiv", "")  # aucune ressource externe (hors ligne)
+
+
+def test_signe_de_vie():
+    application.state.dernier_signe_de_vie = None
+    assert client.post("/api/signe-de-vie").json() == {"ok": True}
+    assert application.state.dernier_signe_de_vie is not None

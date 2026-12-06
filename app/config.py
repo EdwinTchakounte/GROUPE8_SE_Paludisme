@@ -18,6 +18,11 @@ AVERTISSEMENT = (
 
 # Le serveur n'écoute que sur la machine locale : rien n'est exposé sur le réseau.
 HOTE = "127.0.0.1"
+# Adresse utilisée en priorité (indiquée dans le LISEZ-MOI si le navigateur ne s'ouvre pas seul).
+PORT_PREFERE = 8765
+# Sans signe de vie de la page pendant ce délai (onglet fermé), le serveur s'arrête seul.
+# 3 minutes : les navigateurs ralentissent les onglets en arrière-plan à un signe par minute.
+DELAI_INACTIVITE_S = 180
 
 
 def dossier_racine() -> Path:

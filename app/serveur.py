@@ -12,9 +12,11 @@ Routes :
   GET  /api/buts               hypothèses proposées en mode chaînage arrière
   POST /api/chainage-arriere   chaînage arrière pas à pas (question suivante ou conclusion)
   POST /api/rapport            rapport patient au format texte
+  POST /api/signe-de-vie       la page est toujours ouverte (arrêt automatique sinon)
   POST /api/quitter            arrêt du serveur
 """
 
+import time
 from typing import Any
 
 from fastapi import FastAPI, File, HTTPException, UploadFile
@@ -34,6 +36,8 @@ application = FastAPI(title=config.NOM_APPLICATION, version=config.VERSION)
 # Référence vers le serveur Uvicorn, renseignée par main.py,
 # pour pouvoir l'arrêter depuis le bouton « Quitter » de l'interface.
 application.state.serveur_uvicorn = None
+# Instant du dernier signe de vie envoyé par la page (None tant que la page ne s'est pas manifestée).
+application.state.dernier_signe_de_vie = None
 
 # Disposition du formulaire (présentation uniquement : les questions viennent de regles.json).
 SECTIONS = {
@@ -206,6 +210,13 @@ def rapport(demande: DemandeDiagnostic) -> PlainTextResponse:
     texte = generer_rapport(base_de_regles_par_defaut(), reponses,
                             demande.cnn.model_dump() if demande.cnn else None, resultat, SECTIONS)
     return PlainTextResponse(texte, headers={"Content-Disposition": 'attachment; filename="rapport_diagpalu.txt"'})
+
+
+@application.post("/api/signe-de-vie")
+def signe_de_vie() -> dict:
+    """La page appelle cette route régulièrement : tant qu'elle le fait, le serveur reste actif."""
+    application.state.dernier_signe_de_vie = time.monotonic()
+    return {"ok": True}
 
 
 @application.post("/api/quitter")

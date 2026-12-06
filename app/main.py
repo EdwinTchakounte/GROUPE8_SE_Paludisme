@@ -1,9 +1,10 @@
 """Point d'entrée de DiagPalu.
 
 Lancement : python -m app.main (ou double-clic sur DiagPalu.exe).
-1. On choisit un port libre sur la machine locale.
+1. On choisit le port 8765 (ou un autre port libre s'il est déjà pris).
 2. On démarre le serveur web (Uvicorn + FastAPI).
 3. Dès que le serveur est prêt, on ouvre le navigateur par défaut sur l'application.
+4. Le serveur s'arrête avec le bouton « Quitter », ou seul si la page reste fermée 3 minutes.
 """
 
 import os
@@ -31,13 +32,36 @@ def corriger_sorties_standard() -> None:
         sys.stderr = sys.stderr or journal
 
 
+def port_disponible(port: int) -> bool:
+    """Vrai si le port est libre sur 127.0.0.1."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
+        try:
+            sock.bind((config.HOTE, port))
+            return True
+        except OSError:
+            return False
+
+
 def trouver_port_libre() -> int:
-    """Demande au système un port TCP libre sur 127.0.0.1 (ou utilise DIAGPALU_PORT si défini)."""
+    """Port 8765 en priorité (adresse connue de l'utilisateur), sinon un port libre quelconque.
+    La variable DIAGPALU_PORT permet d'imposer un port (tests automatiques)."""
     if os.environ.get("DIAGPALU_PORT"):
         return int(os.environ["DIAGPALU_PORT"])
+    if port_disponible(config.PORT_PREFERE):
+        return config.PORT_PREFERE
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind((config.HOTE, 0))
         return sock.getsockname()[1]
+
+
+def surveiller_inactivite(serveur: uvicorn.Server) -> None:
+    """Arrête le serveur si la page ne donne plus signe de vie (onglet fermé sans « Quitter »)."""
+    while not serveur.should_exit:
+        time.sleep(5)
+        dernier = application.state.dernier_signe_de_vie
+        if dernier is not None and time.monotonic() - dernier > config.DELAI_INACTIVITE_S:
+            print("Page fermée depuis plus de 3 minutes : arrêt de DiagPalu")
+            serveur.should_exit = True
 
 
 def ouvrir_navigateur_quand_pret(serveur: uvicorn.Server, adresse: str) -> None:
@@ -63,7 +87,8 @@ def lancer() -> None:
     # DIAGPALU_SANS_NAVIGATEUR=1 : utilisé par les tests automatiques de l'exécutable
     if not os.environ.get("DIAGPALU_SANS_NAVIGATEUR"):
         threading.Thread(target=ouvrir_navigateur_quand_pret, args=(serveur, adresse), daemon=True).start()
-    serveur.run()  # bloque jusqu'au clic sur « Quitter » (ou Ctrl+C)
+    threading.Thread(target=surveiller_inactivite, args=(serveur,), daemon=True).start()
+    serveur.run()  # bloque jusqu'au clic sur « Quitter », à l'arrêt automatique ou à Ctrl+C
 
 
 if __name__ == "__main__":

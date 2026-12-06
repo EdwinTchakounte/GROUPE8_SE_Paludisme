@@ -376,7 +376,12 @@ $("btn-quitter").addEventListener("click", async () => {
   }
 });
 
+// Signe de vie : tant que la page est ouverte, le serveur reste actif (arrêt automatique sinon).
+function signeDeVie() { fetch("/api/signe-de-vie", { method: "POST" }).catch(() => {}); }
+setInterval(signeDeVie, 20000);
+
 // Démarrage
+signeDeVie();
 verifierServeur();
 construireFormulaire().catch((e) => { $("etat-serveur").textContent = `Erreur de chargement : ${e.message}`; });
 chargerButs().catch(() => {});

@@ -33,3 +33,13 @@ pytest -q
 
 - `docs/CONSIGNE.md` : consigne de l'enseignant
 - `docs/SPEC.md` : spécification fonctionnelle
+
+## Construire et livrer
+
+```bash
+bash build/build.sh                     # exécutable Linux (build/dist/DiagPalu)
+python build/preparer_livraison.py      # arborescence de la clé USB (livraison/)
+```
+
+L'exécutable Windows est construit par GitHub Actions (artefact « DiagPalu-Windows »),
+à placer dans `build/artefacts/windows/` avant de lancer `preparer_livraison.py`.
