@@ -19,6 +19,8 @@ from pathlib import Path
 RACINE = Path(__file__).resolve().parent.parent
 DESTINATION = RACINE / "livraison" / "GROUPE8_SE_Paludisme"
 LISEZ_MOI = RACINE / "build" / "LISEZ-MOI.txt"
+# Jeu de données complet (NIH), copié s'il a été téléchargé dans data/raw/ (ignoré par git)
+JEU_COMPLET = RACINE / "data" / "raw" / "cell_images.zip"
 # Dossiers et fichiers du dépôt recopiés dans Code_source/
 CODE_SOURCE = ("app/", "training/", "tests/", "build/", "scripts/", "docs/", ".github/", "data/demo/",
                "requirements.txt", "requirements-dev.txt", "requirements-train.txt", "README.md", ".gitignore",
@@ -87,6 +89,23 @@ def main() -> None:
             shutil.copy2(RACINE / chemin, cible)
     print(f"  Code_source : {taille(code)}")
     copier_dossier(RACINE / "training" / "outputs", programme / "Entrainement", "Entrainement")
+    if JEU_COMPLET.exists():
+        jeu = programme / "Jeu_de_donnees"
+        jeu.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(JEU_COMPLET, jeu / JEU_COMPLET.name)
+        (jeu / "LISEZ-MOI.txt").write_text(
+            "Jeu de données complet utilisé pour entraîner et évaluer le CNN.\r\n"
+            "Source : NIH, National Library of Medicine (Malaria Datasets, cell_images.zip),\r\n"
+            "identique au jeu Kaggle iarunava/cell-images-for-detecting-malaria.\r\n"
+            "Contenu : 27 558 images de cellules, 13 779 Parasitized et 13 779 Uninfected.\r\n"
+            "Le découpage apprentissage / validation / test utilisé est dans\r\n"
+            "Entrainement/decoupage.json (22 046 / 2 756 / 2 756, graine 42).\r\n"
+            "Réentraîner : décompresser dans data/raw/ puis\r\n"
+            "python training/train.py --data data/raw/cell_images\r\n",
+            encoding="utf-8-sig", newline="")
+        print(f"  Jeu_de_donnees : {taille(jeu)}")
+    else:
+        print("  Jeu_de_donnees : absent (data/raw/cell_images.zip non téléchargé), ignoré")
 
     shutil.copy2(LISEZ_MOI, DESTINATION / "LISEZ-MOI.txt")
     # Rapport : copié s'il a été généré (docs/rapport/), sinon un rappel est laissé

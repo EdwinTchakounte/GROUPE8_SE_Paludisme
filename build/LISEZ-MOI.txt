@@ -23,6 +23,7 @@ CONTENU DE LA CLÉ
     Donnees_test/            images de cellules pour tester l'application
     Code_source/             code complet du projet (Python, interface, tests)
     Entrainement/            métriques, courbes et matrice de confusion du CNN
+    Jeu_de_donnees/          les 27 558 images du jeu complet (NIH), au format zip
 
 
 LANCER DIAGPALU SOUS WINDOWS (aucune installation nécessaire)
