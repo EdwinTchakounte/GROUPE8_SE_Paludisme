@@ -17,7 +17,19 @@ const LARGEUR = 9071; // 16 cm utiles (A4, marges 2,5 cm)
 const LARGEUR_PX = 600;
 
 // ---------------------------------------------------------------- outils
+// Typographie française : espaces insécables pour éviter les coupures disgracieuses en fin de ligne
+// (avant ; : ? ! », après «, entre un nombre et son unité, dans les milliers et les formules).
+const NBSP = "\u00A0";
+function typo(texte) {
+  return texte
+    .replace(/(\d) (?=\d{3}(?!\d))/g, `$1${NBSP}`)
+    .replace(/(\d) (?=(%|°C|Mo|Go|Ko|ans|h)(?![\p{L}\d]))/gu, `$1${NBSP}`)
+    .replace(/(\S) - (?=[\d(])/g, `$1${NBSP}-${NBSP}`)
+    .replace(/ (?=[;:?!»])/g, NBSP)
+    .replace(/« /g, `«${NBSP}`);
+}
 function runs(texte, base = {}) {
+  texte = typo(texte);
   // **gras** et `code` dans le texte
   const morceaux = [];
   const re = /(\*\*[^*]+\*\*|\*[^*\s][^*]*\*|`[^`]+`)/g;
@@ -137,7 +149,7 @@ function couverture() {
     entete, vide(480),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new TextRun({ text: `EC : Intelligence Artificielle et Systèmes Experts, ${ENSEIGNANT}`, bold: true, size: 26 })] }),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 480 }, children: [new TextRun({ text: "GLO 5 ALTERNANCE    GROUPE 8", bold: true, size: 26 })] }),
-    bandeau("SYSTEME EXPERT D'AIDE AU DIAGNOSTIC DU PALUDISME (DiagPalu)", 30, LARGEUR, 360), vide(240),
+    bandeau("SYSTÈME EXPERT D'AIDE AU DIAGNOSTIC DU PALUDISME (DiagPalu)", 30, LARGEUR, 360), vide(240),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 }, children: [new TextRun({ text: "Rapport de projet", italics: true, size: 26 })] }),
     new Paragraph({ spacing: { after: 160 }, children: [new TextRun({ text: "Rédigé par :", bold: true, underline: {}, size: 26 })] }),
     tableMembres, vide(1600),
@@ -170,7 +182,7 @@ function tableRegles() {
     if (r.si_un_parmi && r.si_un_parmi.length) si += (si ? " ET " : "") + "(" + r.si_un_parmi.map(prem).join(" OU ") + ")";
     return [r.id, `${r.description}\nSI ${si}`, `${r.alors.fait} = ${val(r.alors.valeur)}`, (r.cf > 0 ? "+" : "") + r.cf.toFixed(2).replace(".", ",")];
   });
-  return tableau(["N°", "Règle et prémisses", "Conclusion", "CF"], lignes, [700, 5571, 2000, 800], "Base de règles complète de DiagPalu");
+  return tableau(["N°", "Règle et prémisses", "Conclusion", "CF"], lignes, [600, 4821, 2800, 850], "Base de règles complète de DiagPalu");
 }
 
 // ================================================================ CONTENU
@@ -351,7 +363,7 @@ ajouter(H1("3. Le système expert"),
     ["7", "R21 paludisme confirmé", "0,8 x 0,890", "0,712"],
     ["8", "R22 confirmation concordante", "0,712 + 0,5 x min(0,890 ; 0,832) x (1 - 0,712)", "0,832"],
     ["9", "R25 paludisme simple : **O3**", "0,9 x min(0,832 ; 1)", "**0,75**"],
-  ], [800, 3400, 3871, 1000], "Calcul détaillé des facteurs de certitude (scénario B)"),
+  ], [700, 3200, 4271, 900], "Calcul détaillé des facteurs de certitude (scénario B)"),
   P("Les étapes 4 à 6 montrent la combinaison de trois règles qui concluent le même fait : chacune renforce la suspicion sans jamais dépasser 1. L'interface présente le même raisonnement sous la forme de l'arbre « pourquoi ? » et de la trace (partie 6.1)."),
 );
 
