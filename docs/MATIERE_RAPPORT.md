@@ -371,7 +371,7 @@ correctement. Sur 200 images tirées au hasard du jeu de test, 189 sont correcte
   (l'API répond, les 31 règles et le modèle sont chargés, une image est classée, l'arrêt est propre).
 - Le lanceur utilise l'adresse http://127.0.0.1:8765 (ou un autre port libre), s'arrête par le bouton
   Quitter, seul 3 minutes après la fermeture de la page ou 10 minutes après le lancement si aucune page ne s'ouvre, et écrit un journal dans `%TEMP%\diagpalu.log`.
-- Test sur un autre PC Windows sans Python : **à faire avant le 9 décembre, noter la version de Windows.**
+- Test sur un autre PC Windows sans Python : **Windows 10, à faire avant le 9 décembre.**
 
 ---
 
