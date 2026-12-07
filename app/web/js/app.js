@@ -41,6 +41,19 @@ function creer(balise, classe, texte) {
   return element;
 }
 
+// Petit message temporaire en bas de l'écran (remplace les boîtes d'alerte du navigateur).
+let minuterieNotification = null;
+function notifier(message) {
+  const zone = $("notification");
+  zone.textContent = message;
+  zone.hidden = false;
+  clearTimeout(minuterieNotification);
+  minuterieNotification = setTimeout(() => { zone.hidden = true; }, 4000);
+}
+
+// Typographie française : espace insécable avant « ? », « : », « ; » et « ! » (pas de signe seul en début de ligne).
+const typo = (texte) => String(texte).replace(/ ([?:;!%])/g, "\u00A0$1");
+
 function ouiNon(valeur) {
   if (valeur === true) return "oui";
   if (valeur === false) return "non";
@@ -69,10 +82,12 @@ document.querySelectorAll("[data-aller]").forEach((bouton) =>
 async function verifierServeur() {
   try {
     const donnees = await (await appelerApi("/api/sante")).json();
+    $("etat-serveur").classList.add("pret");
     $("etat-serveur").textContent =
       `Moteur ${donnees.application} v${donnees.version} prêt : ${donnees.nb_regles} règles chargées, ` +
       `modèle CNN ${donnees.modele_disponible ? "disponible" : "absent (analyse d'images indisponible)"}.`;
   } catch (erreur) {
+    $("etat-serveur").classList.add("en-erreur");
     $("etat-serveur").textContent = `Impossible de joindre le moteur DiagPalu (${erreur.message}).`;
   }
 }
@@ -91,7 +106,7 @@ function creerInterrupteur(fait) {
   case_.checked = OUI_PAR_DEFAUT.has(fait.nom);
   const ouiNonTexte = creer("span", "etat-oui-non", case_.checked ? "oui" : "non");
   case_.addEventListener("change", () => { ouiNonTexte.textContent = case_.checked ? "oui" : "non"; });
-  label.append(case_, creer("span", "", fait.question), ouiNonTexte);
+  label.append(case_, creer("span", "", typo(fait.question)), ouiNonTexte);
   return label;
 }
 
@@ -191,7 +206,7 @@ function afficherAnalyse(analyse, fichiers) {
     const etiquette = p.classe === "parasitee" ? "Parasitée" : "Saine";
     carte.append(
       image,
-      creer("span", "etiquette", `${etiquette} ${Math.round(p.confiance * 100)} %`),
+      creer("span", "etiquette", typo(`${etiquette} ${Math.round(p.confiance * 100)} %`)),
       creer("span", "nom", p.nom),
     );
     carte.title = `${p.nom} : probabilité parasitée = ${(p.p_parasitee * 100).toFixed(1)} %`;
@@ -224,6 +239,17 @@ function reinitialiserFrottis() {
 
 $("fichiers").addEventListener("change", (e) => analyserImages(e.target.files));
 $("dossier").addEventListener("change", (e) => analyserImages(e.target.files));
+// Glisser-déposer des images sur la zone prévue
+const zoneDepot = $("zone-depot");
+["dragenter", "dragover"].forEach((type) => zoneDepot.addEventListener(type, (e) => {
+  e.preventDefault();
+  zoneDepot.classList.add("survol");
+}));
+["dragleave", "drop"].forEach((type) => zoneDepot.addEventListener(type, () => zoneDepot.classList.remove("survol")));
+zoneDepot.addEventListener("drop", (e) => {
+  e.preventDefault();
+  analyserImages(e.dataTransfer.files);
+});
 $("btn-passer").addEventListener("click", () => { reinitialiserFrottis(); lancerDiagnostic(); });
 $("btn-resultat").addEventListener("click", lancerDiagnostic);
 
@@ -279,8 +305,9 @@ $("btn-exporter").addEventListener("click", async () => {
     lien.download = `rapport_diagpalu_${new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-")}.txt`;
     lien.click();
     setTimeout(() => URL.revokeObjectURL(lien.href), 1000);
+    notifier("Rapport patient exporté dans le dossier des téléchargements.");
   } catch (erreur) {
-    alert(`Export impossible : ${erreur.message}`);
+    notifier(`Export impossible : ${erreur.message}`);
   }
 });
 
@@ -314,7 +341,7 @@ async function etapeArriere() {
   if (!resultat.termine) {
     s.question = resultat.question;
     $("compteur-questions").textContent = `Question ${s.historique.length + 1}`;
-    $("texte-question").textContent = resultat.question.question;
+    $("texte-question").textContent = typo(resultat.question.question);
     const booleen = resultat.question.type === "booleen";
     $("reponse-booleen").hidden = !booleen;
     $("reponse-valeur").hidden = booleen;
@@ -345,7 +372,7 @@ function repondre(valeur) {
   s.historique.push(`${s.question.question} ${ouiNon(valeur)}`);
   $("historique").replaceChildren(...s.historique.map((h) => creer("li", "", h)));
   $("zone-historique").hidden = false;
-  etapeArriere().catch((e) => alert(e.message));
+  etapeArriere().catch((e) => notifier(e.message));
 }
 
 $("btn-arriere").addEventListener("click", () => afficher("arriere"));
@@ -353,7 +380,7 @@ $("btn-demarrer").addEventListener("click", () => {
   etat.arriere = { but: $("but").value, reponses: {}, historique: [], question: null };
   ["zone-conclusion", "zone-historique"].forEach((id) => { $(id).hidden = true; });
   $("historique").replaceChildren();
-  etapeArriere().catch((e) => alert(e.message));
+  etapeArriere().catch((e) => notifier(e.message));
 });
 document.querySelectorAll("[data-reponse]").forEach((b) =>
   b.addEventListener("click", () => repondre(b.dataset.reponse === "true")));

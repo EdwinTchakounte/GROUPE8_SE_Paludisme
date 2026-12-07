@@ -14,10 +14,15 @@ async function remplir(page, { age = 30, temperature = 36.8, oui = [] }) {
   }, { age, temperature, oui });
 }
 
+// L'en-tête reste collé en haut de l'écran : pour les captures d'éléments longs, on le laisse défiler.
+const enTeteFixe = (page) => page.addStyleTag({ content: "header { position: static !important; }" });
+
 async function scenario(page, nom, clinique, images, captures = {}) {
   await page.goto(URL, { waitUntil: "networkidle0" });
+  await enTeteFixe(page);
   await page.click("#btn-nouveau"); await pause(300);
   await remplir(page, clinique);
+  await pause(500); // laisse finir l'animation des interrupteurs
   if (captures.clinique) await page.screenshot({ path: `${OUT}/${captures.clinique}`, fullPage: true });
   if (captures.gravite) await (await page.$("#zone-gravite")).screenshot({ path: `${OUT}/${captures.gravite}` });
   await page.click('#formulaire button[type="submit"]'); await pause(400);
@@ -61,6 +66,7 @@ async function scenario(page, nom, clinique, images, captures = {}) {
 
   // Chaînage arrière : hypothèse « paludisme grave suspecté »
   await page.goto(URL, { waitUntil: "networkidle0" });
+  await enTeteFixe(page);
   await page.click("#btn-arriere"); await pause(300);
   await page.select("#but", "paludisme_grave_suspect");
   await page.click("#btn-demarrer");

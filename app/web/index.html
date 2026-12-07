@@ -9,47 +9,89 @@
 </head>
 <body>
   <header>
-    <div class="titre">
-      <h1>DiagPalu</h1>
-      <p class="sous-titre">Système expert d'aide au diagnostic du paludisme</p>
+    <div class="marque">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11" fill="none" stroke="currentColor" stroke-width="2.4"/>
+          <circle cx="12.5" cy="13" r="2.6" fill="currentColor"/><circle cx="19.5" cy="18.5" r="1.8" fill="currentColor" opacity=".7"/></svg>
+      </span>
+      <div class="titre">
+        <h1>DiagPalu</h1>
+        <p class="sous-titre">Système expert d'aide au diagnostic du paludisme</p>
+      </div>
     </div>
     <ol class="etapes" id="etapes" hidden>
-      <li data-ecran="clinique">1. Examen clinique</li>
-      <li data-ecran="frottis">2. Images de cellules</li>
-      <li data-ecran="resultat">3. Résultat</li>
+      <li data-ecran="clinique"><span class="numero">1</span>Examen clinique</li>
+      <li data-ecran="frottis"><span class="numero">2</span>Images de cellules</li>
+      <li data-ecran="resultat"><span class="numero">3</span>Résultat</li>
     </ol>
   </header>
 
   <div class="avertissement" role="note">
-    Outil pédagogique d'aide à la décision. Ne remplace pas l'avis d'un professionnel de santé
-    ni un examen de laboratoire. Aucune posologie n'est fournie.
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <span>Outil pédagogique d'aide à la décision. Ne remplace pas l'avis d'un professionnel de santé
+    ni un examen de laboratoire. Aucune posologie n'est fournie.</span>
   </div>
 
   <main>
     <!-- ================= ACCUEIL ================= -->
-    <section id="ecran-accueil" class="ecran carte">
-      <h2>Bienvenue</h2>
-      <p>DiagPalu combine trois éléments :</p>
-      <ol>
-        <li>un <strong>système expert à base de règles</strong> qui raisonne sur les signes cliniques ;</li>
-        <li>un <strong>réseau de neurones convolutif (CNN)</strong> qui classe des images de cellules sanguines ;</li>
-        <li>une <strong>fusion par règles</strong> qui propose une orientation avec un facteur de certitude et une explication.</li>
-      </ol>
-      <div class="boutons">
-        <button id="btn-nouveau" class="principal">Nouveau patient</button>
-        <button id="btn-arriere" class="secondaire">Mode chaînage arrière</button>
+    <section id="ecran-accueil" class="ecran">
+      <div class="carte hero">
+        <div class="hero-texte">
+          <span class="pastille">Système expert hybride</span>
+          <h2>Bienvenue sur DiagPalu</h2>
+          <p class="chapeau">Une aide au diagnostic du paludisme qui associe le raisonnement explicable d'un
+            système expert et l'analyse d'images d'un réseau de neurones. Chaque conclusion est accompagnée
+            de sa certitude et de sa justification.</p>
+          <div class="boutons">
+            <button id="btn-nouveau" class="principal grand">Nouveau patient</button>
+            <button id="btn-arriere" class="secondaire grand">Mode chaînage arrière</button>
+          </div>
+          <p class="etat-serveur" id="etat-serveur">Connexion au moteur...</p>
+        </div>
+        <div class="hero-illustration" aria-hidden="true">
+          <svg viewBox="0 0 220 180">
+            <circle cx="110" cy="90" r="78" class="halo"/>
+            <circle cx="78" cy="70" r="34" class="globule"/><circle cx="78" cy="70" r="14" class="creux"/>
+            <circle cx="146" cy="76" r="30" class="globule"/><circle cx="146" cy="76" r="12" class="creux"/>
+            <circle cx="108" cy="128" r="32" class="globule infecte"/><circle cx="108" cy="128" r="13" class="creux"/>
+            <circle cx="98" cy="120" r="5" class="parasite"/><circle cx="119" cy="136" r="3.5" class="parasite"/>
+          </svg>
+        </div>
       </div>
-      <p class="etat" id="etat-serveur">Connexion au moteur...</p>
+
+      <div class="tuiles">
+        <div class="tuile">
+          <span class="icone bleu" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg></span>
+          <h3>Système expert</h3>
+          <p>31 règles issues des recommandations de l'OMS, raisonnement en chaînage avant et arrière,
+            facteurs de certitude.</p>
+        </div>
+        <div class="tuile">
+          <span class="icone violet" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="10" r="2" fill="currentColor"/><path d="M5 18l5-5 3 3 2-2 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <h3>Réseau de neurones</h3>
+          <p>Un CNN classe chaque cellule sanguine comme saine ou parasitée et calcule un indice de
+            parasitémie.</p>
+        </div>
+        <div class="tuile">
+          <span class="icone vert" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <h3>Orientation expliquée</h3>
+          <p>Une orientation parmi quatre, avec sa certitude, l'arbre « pourquoi ? » et la trace complète
+            des règles.</p>
+        </div>
+      </div>
     </section>
 
     <!-- ================= CLINIQUE ================= -->
     <section id="ecran-clinique" class="ecran" hidden>
       <form id="formulaire" novalidate>
         <fieldset class="carte">
-          <legend>Profil du patient</legend>
+          <legend><span class="icone-titre bleu" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>Profil du patient</legend>
           <div class="grille">
             <label class="champ">Âge (années)
-              <input type="number" id="age" min="0" max="120" step="1" required>
+              <input type="number" id="age" min="0" max="120" step="1" required placeholder="ex. 25">
             </label>
             <label class="champ">Sexe
               <select id="sexe"><option value="M">Masculin</option><option value="F">Féminin</option></select>
@@ -59,26 +101,32 @@
         </fieldset>
 
         <fieldset class="carte">
-          <legend>Fièvre</legend>
+          <legend><span class="icone-titre orange" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M14 14.8V5a2 2 0 1 0-4 0v9.8a4 4 0 1 0 4 0z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="17.5" r="1.6" fill="currentColor"/></svg>
+          </span>Fièvre</legend>
           <div class="interrupteurs" id="zone-fievre"></div>
-          <label class="champ" id="champ-temperature">Température mesurée (°C)
-            <input type="number" id="temperature" min="30" max="45" step="0.1">
+          <label class="champ champ-court" id="champ-temperature">Température mesurée (°C)
+            <input type="number" id="temperature" min="30" max="45" step="0.1" placeholder="ex. 38.5">
           </label>
         </fieldset>
 
         <fieldset class="carte">
-          <legend>Symptômes</legend>
+          <legend><span class="icone-titre violet" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M3 12h4l2-5 4 10 2-5h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>Symptômes</legend>
           <div class="interrupteurs colonnes" id="zone-symptomes"></div>
         </fieldset>
 
         <fieldset class="carte gravite">
-          <legend>Signes de gravité</legend>
+          <legend><span class="icone-titre rouge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4m0 3v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>Signes de gravité</legend>
           <p class="aide">Un seul signe de gravité suffit à orienter vers une prise en charge urgente.</p>
           <div class="interrupteurs colonnes" id="zone-gravite"></div>
         </fieldset>
 
         <p class="erreur" id="erreur-clinique" role="alert"></p>
-        <div class="boutons">
+        <div class="boutons barre-actions">
           <button type="button" class="secondaire" data-aller="accueil">Retour</button>
           <button type="submit" class="principal">Suivant : images de cellules</button>
         </div>
@@ -89,21 +137,28 @@
     <section id="ecran-frottis" class="ecran" hidden>
       <div class="carte">
         <h2>Images de cellules sanguines</h2>
-        <p>Chargez des images de <strong>cellules isolées</strong> (format du dataset NIH). Le CNN classe chaque cellule.
-          Cette étape est facultative : sans image, le système conclut sur la clinique seule, avec une certitude plus faible.</p>
-        <div class="boutons">
-          <label class="bouton secondaire">Choisir des images
-            <input type="file" id="fichiers" accept="image/png,image/jpeg" multiple hidden>
-          </label>
-          <label class="bouton secondaire">Choisir un dossier
-            <input type="file" id="dossier" webkitdirectory multiple hidden>
-          </label>
+        <p class="aide">Chargez des images de <strong>cellules isolées</strong> (format du jeu de données NIH). Le CNN
+          classe chaque cellule. Cette étape est facultative : sans image, le système conclut sur la clinique seule,
+          avec une certitude plus faible.</p>
+        <div class="depot" id="zone-depot">
+          <span class="icone-depot" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </span>
+          <p><strong>Glissez-déposez des images ici</strong><br><span class="aide">ou choisissez-les sur l'ordinateur</span></p>
+          <div class="boutons centre">
+            <label class="bouton principal">Choisir des images
+              <input type="file" id="fichiers" accept="image/png,image/jpeg" multiple hidden>
+            </label>
+            <label class="bouton secondaire">Choisir un dossier
+              <input type="file" id="dossier" webkitdirectory multiple hidden>
+            </label>
+          </div>
         </div>
         <p class="etat" id="etat-analyse"></p>
         <div class="synthese" id="synthese-frottis" hidden></div>
         <div class="miniatures" id="miniatures"></div>
       </div>
-      <div class="boutons">
+      <div class="boutons barre-actions">
         <button class="secondaire" data-aller="clinique">Retour</button>
         <button class="secondaire" id="btn-passer">Passer (sans images)</button>
         <button class="principal" id="btn-resultat" disabled>Voir le résultat</button>
@@ -113,8 +168,13 @@
     <!-- ================= RÉSULTAT ================= -->
     <section id="ecran-resultat" class="ecran" hidden>
       <div class="carte orientation" id="carte-orientation">
-        <p class="code" id="orientation-code"></p>
-        <p class="libelle" id="orientation-libelle"></p>
+        <div class="orientation-tete">
+          <p class="code" id="orientation-code"></p>
+          <div>
+            <p class="surtitre">Orientation proposée</p>
+            <p class="libelle" id="orientation-libelle"></p>
+          </div>
+        </div>
         <div class="certitude">
           <span>Certitude</span>
           <div class="barre"><div id="barre-certitude"></div></div>
@@ -122,8 +182,8 @@
         </div>
       </div>
       <div class="carte">
-        <p id="resume-images"></p>
-        <p>Règles déclenchées : <span id="regles-declenchees"></span></p>
+        <p class="resume" id="resume-images"></p>
+        <p class="resume">Règles déclenchées : <span id="regles-declenchees"></span></p>
         <details open>
           <summary>Pourquoi cette conclusion ?</summary>
           <pre id="pourquoi"></pre>
@@ -134,13 +194,15 @@
         </details>
         <details>
           <summary>Comment chaque fait a-t-il été établi ?</summary>
-          <table class="faits">
-            <thead><tr><th>Fait</th><th>Valeur</th><th>Certitude</th><th>Établi par</th></tr></thead>
-            <tbody id="table-faits"></tbody>
-          </table>
+          <div class="table-defilante">
+            <table class="faits">
+              <thead><tr><th>Fait</th><th>Valeur</th><th>Certitude</th><th>Établi par</th></tr></thead>
+              <tbody id="table-faits"></tbody>
+            </table>
+          </div>
         </details>
       </div>
-      <div class="boutons">
+      <div class="boutons barre-actions">
         <button class="secondaire" data-aller="frottis">Retour</button>
         <button class="secondaire" id="btn-exporter">Exporter le rapport patient (.txt)</button>
         <button class="principal" id="btn-nouveau-2">Nouveau patient</button>
@@ -151,7 +213,7 @@
     <section id="ecran-arriere" class="ecran" hidden>
       <div class="carte">
         <h2>Mode chaînage arrière</h2>
-        <p>Choisissez une hypothèse. Le moteur remonte les règles qui peuvent la prouver et ne vous pose
+        <p class="aide">Choisissez une hypothèse. Le moteur remonte les règles qui peuvent la prouver et ne vous pose
           que les questions nécessaires.</p>
         <div class="grille">
           <label class="champ">Hypothèse à vérifier
@@ -164,14 +226,14 @@
         </div>
       </div>
 
-      <div class="carte" id="zone-question" hidden>
-        <p class="etat" id="compteur-questions"></p>
+      <div class="carte question" id="zone-question" hidden>
+        <p class="compteur" id="compteur-questions"></p>
         <h3 id="texte-question"></h3>
-        <div class="boutons" id="reponse-booleen">
-          <button class="principal" data-reponse="true">Oui</button>
-          <button class="secondaire" data-reponse="false">Non</button>
+        <div class="boutons centre" id="reponse-booleen">
+          <button class="oui" data-reponse="true">Oui</button>
+          <button class="non" data-reponse="false">Non</button>
         </div>
-        <form class="boutons" id="reponse-valeur" hidden>
+        <form class="boutons centre" id="reponse-valeur" hidden>
           <input id="valeur-question" required>
           <button type="submit" class="principal">Valider</button>
         </form>
@@ -185,14 +247,16 @@
 
       <div class="carte" id="zone-historique" hidden>
         <h3>Réponses données</h3>
-        <ol id="historique"></ol>
+        <ol class="historique" id="historique"></ol>
       </div>
     </section>
   </main>
 
+  <div class="notification" id="notification" role="status" hidden></div>
+
   <footer>
     <span>Groupe 8 : ENSPD, Université de Douala, GLO 5 Alternance</span>
-    <button id="btn-quitter" class="danger">Quitter DiagPalu</button>
+    <button id="btn-quitter" class="quitter">Quitter DiagPalu</button>
   </footer>
 
   <script src="js/app.js"></script>
