@@ -10,7 +10,7 @@ const {
 
 const [RACINE, FIG, SORTIE, PAGES] = process.argv.slice(2);
 const pages = PAGES && fs.existsSync(PAGES) ? JSON.parse(fs.readFileSync(PAGES, "utf8")) : {};
-const ENSEIGNANT = "[Nom de l'enseignant]";
+const ENSEIGNANT = "M.\u00A0FOFIE Dylan";
 const POLICE = "Times New Roman";
 const BLEU = "1F3864", BLEU_CLAIR = "4472C4";
 const LARGEUR = 9071; // 16 cm utiles (A4, marges 2,5 cm)
@@ -424,9 +424,9 @@ ajouter(H1("5. La fusion et les orientations"),
 // ----- 6. Réalisation et tests
 ajouter(H1("6. Réalisation et tests"),
   H2("6.1 L'interface"),
-  P("L'interface s'ouvre dans le navigateur et guide l'utilisateur en trois étapes numérotées, rappelées en haut de l'écran : examen clinique, images de cellules, résultat. Nous avons choisi un style sobre et doux (fond clair, cartes arrondies, icônes simples) pour qu'un agent de santé s'y retrouve sans formation. L'accueil présente les trois composants de DiagPalu et indique si le moteur et le modèle sont prêts. Un bandeau rappelle en permanence que l'outil est pédagogique et ne fournit aucune posologie. Le bouton « Quitter » arrête l'application."),
+  P("L'interface s'ouvre dans le navigateur et guide l'utilisateur en trois étapes numérotées, rappelées en haut de l'écran : examen clinique, images de cellules, résultat. Nous avons choisi un style sobre et institutionnel, proche des logiciels hospitaliers : bandeau bleu nuit, surfaces blanches, angles peu arrondis, couleurs franches réservées aux informations importantes (gravité, orientation). Un agent de santé doit s'y retrouver sans formation. L'accueil présente les trois composants de DiagPalu et leurs chiffres clés, et indique si le moteur et le modèle sont prêts. Un bandeau rappelle en permanence que l'outil est pédagogique et ne fournit aucune posologie. Le bouton « Quitter » arrête l'application."),
   ...figure("01_accueil.png", "Écran d'accueil de DiagPalu", 520),
-  P("Le formulaire clinique est généré automatiquement à partir des questions de la base de règles : ajouter une question ne demande pas de modifier l'interface. Chaque question est un interrupteur oui ou non, qui se colore lorsqu'il est activé. Les signes de gravité sont regroupés dans une section encadrée de rouge ; ils valent « non » par défaut et l'utilisateur active ceux qu'il observe. À l'étape suivante, les images de cellules sont choisies sur l'ordinateur ou simplement glissées-déposées ; chaque cellule s'affiche avec sa classe et la confiance du réseau (figure 4)."),
+  P("Le formulaire clinique est généré automatiquement à partir des questions de la base de règles : ajouter une question ne demande pas de modifier l'interface. Chaque question est une case à cocher, avec la mention « oui » ou « non » rappelée en bout de ligne. Les signes de gravité sont regroupés dans une section marquée d'un filet rouge ; ils valent « non » par défaut et l'utilisateur active ceux qu'il observe. À l'étape suivante, les images de cellules sont choisies sur l'ordinateur ou simplement glissées-déposées ; chaque cellule s'affiche avec sa classe et la confiance du réseau (figure 4)."),
   ...figure("03_gravite.png", "Section des signes de gravité (scénario C : convulsions répétées)", 480),
   ...figure("05_resultat_C.png", "Résultat du scénario C : orientation O4, certitude de 99 %", 520),
   P("Le résultat présente l'orientation en couleur, la certitude sous forme de barre, la synthèse de l'analyse d'images et la liste des règles déclenchées. Trois sections dépliables détaillent le raisonnement : « Pourquoi cette conclusion ? », la trace complète et l'origine de chaque fait. Le bouton « Exporter le rapport » produit un fichier texte reprenant l'ensemble."),

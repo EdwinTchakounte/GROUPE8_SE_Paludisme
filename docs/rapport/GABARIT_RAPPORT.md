@@ -26,7 +26,7 @@ Modèle analysé : Word 2016, A4, 33 pages. On reprend la même présentation po
    à droite (`logos/logo_enspd.jpg`). Entre les deux, deux colonnes centrées :
    - `REPUBLIQUE DU CAMEROUN / UNIVERSITE DE DOUALA / ********* / ECOLE NATIONALE SUPERIEURE POLYTECHNIQUE DE DOUALA / **********`
    - `REPUBLIC OF CAMEROON / UNIVERSITY OF DOUALA / ********* / NATIONAL HIGHER POLYTECHNIC SCHOOL OF DOUALA / *********`
-3. Ligne centrée : `EC : Intelligence Artificielle et Systèmes Experts, <nom de l'enseignant>` (à compléter).
+3. Ligne centrée : `EC : Intelligence Artificielle et Systèmes Experts, M. FOFIE Dylan`.
 4. Ligne centrée : `GLO 5 ALTERNANCE GROUPE 8`.
 5. **Bandeau bleu** arrondi (`#4472C4`, ombré) avec le titre en majuscules, gras :
    `SYSTEME EXPERT D'AIDE AU DIAGNOSTIC DU PALUDISME (DiagPalu)`.
@@ -44,4 +44,4 @@ Modèle analysé : Word 2016, A4, 33 pages. On reprend la même présentation po
 ## Remarques
 - Le modèle orthographie « REPUBLIC OF CAMEROUN » et « OF ENGEERING » : corrigé ci-dessus.
 - Aucun tiret cadratin dans nos textes, y compris les intitulés d'annexes (écrire « Annexe A : ... »).
-- Nom de l'enseignant de l'EC à demander au groupe.
+- Enseignant de l'EC : M. FOFIE Dylan.
