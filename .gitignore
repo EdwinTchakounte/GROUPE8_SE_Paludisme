@@ -24,7 +24,3 @@ livraison/
 .DS_Store
 .idea/
 .vscode/
-
-# Notes de travail locales (jamais publiées)
-CLAUDE.md
-docs/PROMPTS.md
